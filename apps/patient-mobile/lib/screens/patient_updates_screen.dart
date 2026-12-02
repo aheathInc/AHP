@@ -61,6 +61,7 @@ class _PatientUpdatesScreenState extends State<PatientUpdatesScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Taarifa na ripoti zangu'))),
         body: _loading
             ? const AccountLoading()

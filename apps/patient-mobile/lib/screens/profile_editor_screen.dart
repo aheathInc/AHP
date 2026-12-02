@@ -188,6 +188,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(
           title: Text(widget.medical
               ? L.tr('Taarifa za afya')

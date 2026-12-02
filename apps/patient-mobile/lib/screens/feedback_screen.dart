@@ -172,6 +172,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Maoni na malalamiko'))),
       body: RefreshIndicator(
         onRefresh: _loadCompleted,
