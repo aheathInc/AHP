@@ -154,6 +154,7 @@ class _ReferralsScreenState extends State<ReferralsScreen>
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Rufaa Zangu')), actions: [
         IconButton(
             tooltip: L.tr('Sasisha rufaa'),
@@ -294,12 +295,14 @@ class _ReferralsScreenState extends State<ReferralsScreen>
                   const Divider(),
                   _detail(L.tr('Matokeo'),
                       _outcome(outcome['status'] as String? ?? '')),
-                  if (outcome['follow_up_recommendation'] is String)
-                    _detail(L.tr('Ufuatiliaji'),
-                        outcome['follow_up_recommendation'] as String),
                 ],
               ],
             ),
+            if (outcome?['follow_up_recommendation'] is String)
+              Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _detail(L.tr('Ufuatiliaji'),
+                      outcome!['follow_up_recommendation'] as String)),
             if (outcome?['patient_instructions'] is String)
               Padding(
                   padding: const EdgeInsets.all(16),

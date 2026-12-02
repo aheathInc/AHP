@@ -20,6 +20,20 @@ bool accountPlain(BuildContext context) =>
 Color accountInk(BuildContext context) =>
     accountPlain(context) ? AppPalette.of(context).ink : HT.ink;
 
+class _AccountPalette extends InheritedWidget {
+  const _AccountPalette({required this.active, required super.child});
+  final bool active;
+  static bool enabled(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AccountPalette>()?.active ??
+      false;
+  @override
+  bool updateShouldNotify(_AccountPalette oldWidget) =>
+      active != oldWidget.active;
+}
+
+bool _mappedPalette(BuildContext context) =>
+    _AccountPalette.enabled(context) && accountPlain(context);
+
 /// Scoped presentation only: inherited controls retain their state and callbacks.
 class AccountScaffold extends StatelessWidget {
   const AccountScaffold(
@@ -27,10 +41,11 @@ class AccountScaffold extends StatelessWidget {
       required this.appBar,
       required this.body,
       this.violet = false,
+      this.paletteAware = false,
       this.backdrop});
   final AppBar appBar;
   final Widget body;
-  final bool violet;
+  final bool violet, paletteAware;
   final Widget? backdrop;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -38,144 +53,153 @@ class AccountScaffold extends StatelessWidget {
       builder: (context, _) {
         final plain = accountPlain(context);
         final ink = accountInk(context);
+        final mapped = paletteAware && plain;
+        final p = AppPalette.of(context);
         final theme = Theme.of(context);
         final fieldBorder = OutlineInputBorder(
             borderRadius: BorderRadius.circular(18),
-            borderSide: const BorderSide(color: Color(0xFFE3E8EE), width: 1.5));
-        return Theme(
-            data: theme.copyWith(
-              inputDecorationTheme: InputDecorationTheme(
-                filled: true,
-                fillColor:
-                    plain ? theme.colorScheme.surface : const Color(0xFFF7FAFC),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-                floatingLabelBehavior: FloatingLabelBehavior.auto,
-                labelStyle: TextStyle(
-                    fontFamily: 'OpenSans',
-                    fontSize: 15,
-                    color: plain
-                        ? theme.colorScheme.onSurfaceVariant
-                        : HT.secondary),
-                helperStyle:
-                    TextStyle(fontFamily: 'OpenSans', fontSize: 12, color: ink),
-                helperMaxLines: 12,
-                errorMaxLines: 12,
-                counterStyle:
-                    TextStyle(fontFamily: 'OpenSans', fontSize: 12, color: ink),
-                border: fieldBorder,
-                enabledBorder: fieldBorder,
-                focusedBorder: fieldBorder.copyWith(
-                    borderSide:
-                        const BorderSide(color: Color(0xFF2DD4BF), width: 1.5)),
-                errorBorder: fieldBorder.copyWith(
-                    borderSide:
-                        const BorderSide(color: Color(0xFFF0384A), width: 1.5)),
-              ),
-              textTheme: theme.textTheme
-                  .apply(bodyColor: ink, displayColor: ink)
-                  .copyWith(
-                    bodyMedium: TextStyle(
-                        fontFamily: 'OpenSans',
-                        fontSize: 13.5,
-                        height: 1.5,
-                        color: ink),
-                    titleMedium: TextStyle(
+            borderSide: BorderSide(
+                color: mapped ? p.line : const Color(0xFFE3E8EE), width: 1.5));
+        return _AccountPalette(
+            active: paletteAware,
+            child: Theme(
+                data: theme.copyWith(
+                  inputDecorationTheme: InputDecorationTheme(
+                    filled: true,
+                    fillColor: plain
+                        ? theme.colorScheme.surface
+                        : const Color(0xFFF7FAFC),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 18),
+                    floatingLabelBehavior: FloatingLabelBehavior.auto,
+                    labelStyle: TextStyle(
                         fontFamily: 'OpenSans',
                         fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: ink),
-                    headlineSmall: TextStyle(
-                        fontFamily: 'OpenSans',
-                        fontSize: 24,
-                        fontWeight: FontWeight.w500,
-                        color: ink),
+                        color: plain
+                            ? theme.colorScheme.onSurfaceVariant
+                            : HT.secondary),
+                    helperStyle: TextStyle(
+                        fontFamily: 'OpenSans', fontSize: 12, color: ink),
+                    helperMaxLines: 12,
+                    errorMaxLines: 12,
+                    counterStyle: TextStyle(
+                        fontFamily: 'OpenSans', fontSize: 12, color: ink),
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                    focusedBorder: fieldBorder.copyWith(
+                        borderSide: BorderSide(
+                            color: mapped ? p.action : const Color(0xFF2DD4BF),
+                            width: 1.5)),
+                    errorBorder: fieldBorder.copyWith(
+                        borderSide: const BorderSide(
+                            color: Color(0xFFF0384A), width: 1.5)),
                   ),
-              listTileTheme: ListTileThemeData(
-                  textColor: ink,
-                  iconColor: HT.tealText,
-                  minVerticalPadding: 12,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 4)),
-              switchTheme: SwitchThemeData(
-                  trackOutlineColor:
-                      const WidgetStatePropertyAll(Colors.transparent),
-                  thumbColor: const WidgetStatePropertyAll(Colors.white),
-                  trackColor: WidgetStateProperty.resolveWith((s) =>
-                      s.contains(WidgetState.selected)
-                          ? HT.deep
-                          : const Color(0xFFD3DCE5))),
-              radioTheme: const RadioThemeData(
-                  fillColor: WidgetStatePropertyAll(HT.tealText)),
-              checkboxTheme: CheckboxThemeData(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                  fillColor: WidgetStateProperty.resolveWith((s) =>
-                      s.contains(WidgetState.selected)
-                          ? HT.tealText
-                          : Colors.transparent)),
-              outlinedButtonTheme: OutlinedButtonThemeData(
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 54),
-                      foregroundColor:
-                          plain ? theme.colorScheme.primary : HT.tealText,
-                      side: const BorderSide(color: HT.tealText, width: 1.5),
-                      shape: const StadiumBorder(),
-                      textStyle: const TextStyle(
-                          fontFamily: 'OpenSans',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500))),
-              textButtonTheme: TextButtonThemeData(
-                  style: TextButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      foregroundColor:
-                          plain ? theme.colorScheme.primary : HT.tealText)),
-            ),
-            child: Stack(children: [
-              Positioned.fill(
-                  child: plain
-                      ? ColoredBox(color: theme.scaffoldBackgroundColor)
-                      : backdrop ??
-                          HomeBackdrop(
-                              consultation: !violet, medicines: violet)),
-              Scaffold(
-                  backgroundColor: Colors.transparent,
-                  appBar: AppBar(
-                      titleTextStyle: TextStyle(
-                          fontFamily: 'OpenSans',
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: ink),
+                  textTheme: theme.textTheme
+                      .apply(bodyColor: ink, displayColor: ink)
+                      .copyWith(
+                        bodyMedium: TextStyle(
+                            fontFamily: 'OpenSans',
+                            fontSize: 13.5,
+                            height: 1.5,
+                            color: ink),
+                        titleMedium: TextStyle(
+                            fontFamily: 'OpenSans',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: ink),
+                        headlineSmall: TextStyle(
+                            fontFamily: 'OpenSans',
+                            fontSize: 24,
+                            fontWeight: FontWeight.w500,
+                            color: ink),
+                      ),
+                  listTileTheme: ListTileThemeData(
+                      textColor: ink,
+                      iconColor: mapped ? p.action : HT.tealText,
+                      minVerticalPadding: 12,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 4)),
+                  switchTheme: SwitchThemeData(
+                      trackOutlineColor:
+                          const WidgetStatePropertyAll(Colors.transparent),
+                      thumbColor: WidgetStatePropertyAll(
+                          mapped ? p.onAction : Colors.white),
+                      trackColor: WidgetStateProperty.resolveWith((s) =>
+                          s.contains(WidgetState.selected)
+                              ? (mapped ? p.action : HT.deep)
+                              : (mapped ? p.line : const Color(0xFFD3DCE5)))),
+                  radioTheme: RadioThemeData(
+                      fillColor: WidgetStatePropertyAll(
+                          mapped ? p.action : HT.tealText)),
+                  checkboxTheme: CheckboxThemeData(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      fillColor: WidgetStateProperty.resolveWith((s) =>
+                          s.contains(WidgetState.selected)
+                              ? (mapped ? p.action : HT.tealText)
+                              : Colors.transparent)),
+                  outlinedButtonTheme: OutlinedButtonThemeData(
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 54),
+                          foregroundColor:
+                              plain ? theme.colorScheme.primary : HT.tealText,
+                          side: BorderSide(
+                              color: mapped ? p.action : HT.tealText,
+                              width: 1.5),
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(
+                              fontFamily: 'OpenSans',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500))),
+                  textButtonTheme: TextButtonThemeData(
+                      style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          foregroundColor:
+                              plain ? theme.colorScheme.primary : HT.tealText)),
+                ),
+                child: Stack(children: [
+                  Positioned.fill(
+                      child: plain
+                          ? ColoredBox(color: theme.scaffoldBackgroundColor)
+                          : backdrop ??
+                              HomeBackdrop(
+                                  consultation: !violet, medicines: violet)),
+                  Scaffold(
                       backgroundColor: Colors.transparent,
-                      surfaceTintColor: Colors.transparent,
-                      elevation: 0,
-                      toolbarHeight: appBar.toolbarHeight ??
-                          MediaQuery.textScalerOf(context).scale(18) * 2.5 + 12,
-                      leadingWidth: 64,
-                      leading: Navigator.of(context).canPop()
-                          ? Center(
-                              child: AccountCircle(
-                                  icon: Icons.arrow_back_rounded,
-                                  label: MaterialLocalizations.of(context)
-                                      .backButtonTooltip,
-                                  onPressed: () =>
-                                      Navigator.of(context).maybePop()))
-                          : null,
-                      title: DefaultTextStyle(
-                          style: HT
-                              .text(18, medium: true, color: ink)
-                              .copyWith(fontFamily: 'OpenSans'),
-                          child: appBar.title ?? const SizedBox.shrink()),
-                      actions: appBar.actions
-                          ?.map((action) => action is IconButton
-                              ? Padding(
-                                  padding: const EdgeInsets.only(right: 10),
-                                  child: Center(
-                                      child: AccountCircle(icon: action.icon is Icon ? (action.icon as Icon).icon! : Icons.refresh_rounded, label: action.tooltip ?? MaterialLocalizations.of(context).refreshIndicatorSemanticLabel, onPressed: action.onPressed)))
-                              : action)
-                          .toList()),
-                  body: SafeArea(top: false, child: body)),
-            ]));
+                      appBar: AppBar(
+                          titleTextStyle: TextStyle(
+                              fontFamily: 'OpenSans',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w500,
+                              color: ink),
+                          backgroundColor: Colors.transparent,
+                          surfaceTintColor: Colors.transparent,
+                          elevation: 0,
+                          toolbarHeight: appBar.toolbarHeight ??
+                              MediaQuery.textScalerOf(context).scale(18) * 2.5 +
+                                  12,
+                          leadingWidth: 64,
+                          leading: Navigator.of(context).canPop()
+                              ? Center(
+                                  child: AccountCircle(
+                                      icon: Icons.arrow_back_rounded,
+                                      label: MaterialLocalizations.of(context)
+                                          .backButtonTooltip,
+                                      onPressed: () =>
+                                          Navigator.of(context).maybePop()))
+                              : null,
+                          title: DefaultTextStyle(
+                              style: HT
+                                  .text(18, medium: true, color: ink)
+                                  .copyWith(fontFamily: 'OpenSans'),
+                              child: appBar.title ?? const SizedBox.shrink()),
+                          actions: appBar.actions
+                              ?.map((action) => action is IconButton
+                                  ? Padding(padding: const EdgeInsets.only(right: 10), child: Center(child: AccountCircle(icon: action.icon is Icon ? (action.icon as Icon).icon! : Icons.refresh_rounded, label: action.tooltip ?? MaterialLocalizations.of(context).refreshIndicatorSemanticLabel, onPressed: action.onPressed)))
+                                  : action)
+                              .toList()),
+                      body: SafeArea(top: false, child: body)),
+                ])));
       });
 }
 
@@ -235,7 +259,19 @@ class AccountPanel extends StatelessWidget {
           color: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(radius),
-              side: BorderSide(color: Theme.of(context).dividerColor)),
+              side: BorderSide(
+                  color: _mappedPalette(context) &&
+                          (MediaQuery.highContrastOf(context) ||
+                              AppPreferences.instance.colorVision ==
+                                  ColorVisionMode.highContrast)
+                      ? AppPalette.of(context).ink
+                      : Theme.of(context).dividerColor,
+                  width: _mappedPalette(context) &&
+                          (MediaQuery.highContrastOf(context) ||
+                              AppPreferences.instance.colorVision ==
+                                  ColorVisionMode.highContrast)
+                      ? 2
+                      : 1)),
           clipBehavior: Clip.antiAlias,
           child: inner);
     }
@@ -293,8 +329,9 @@ class AccountNotice extends StatelessWidget {
         ? null
         : FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: HT.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: _mappedPalette(context) ? p.action : HT.ink,
+                foregroundColor:
+                    _mappedPalette(context) ? p.onAction : Colors.white,
                 minimumSize: const Size(48, 48)),
             onPressed: action,
             child: Text(actionLabel!,
@@ -349,12 +386,22 @@ class AccountEmpty extends StatelessWidget {
   Widget build(BuildContext context) => AccountPanel(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
       child: Column(children: [
-        ServiceIconChip(
-            icon: icon,
-            colors: const [HT.mint, HT.deep],
-            size: 64,
-            radius: 22,
-            iconSize: 30),
+        if (_mappedPalette(context))
+          Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                  color: AppPalette.of(context).action,
+                  borderRadius: BorderRadius.circular(22)),
+              child:
+                  Icon(icon, size: 30, color: AppPalette.of(context).onAction))
+        else
+          ServiceIconChip(
+              icon: icon,
+              colors: const [HT.mint, HT.deep],
+              size: 64,
+              radius: 22,
+              iconSize: 30),
         const SizedBox(height: 12),
         Text(text,
             textAlign: TextAlign.center,
@@ -369,13 +416,16 @@ class AccountEmpty extends StatelessWidget {
 class AccountLoading extends StatelessWidget {
   const AccountLoading({super.key});
   @override
-  Widget build(BuildContext context) => const AccountPanel(
-      padding: EdgeInsets.all(28),
+  Widget build(BuildContext context) => AccountPanel(
+      padding: const EdgeInsets.all(28),
       child: Center(
           child: SizedBox.square(
               dimension: 28,
-              child:
-                  CircularProgressIndicator(strokeWidth: 3, color: HT.deep))));
+              child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: _mappedPalette(context)
+                      ? AppPalette.of(context).action
+                      : HT.deep))));
 }
 
 class AccountSection extends StatelessWidget {
@@ -533,7 +583,9 @@ class AccountButton extends StatelessWidget {
           color: onPressed == null
               ? const Color(0xFFE1E7ED)
               : accountPlain(context)
-                  ? (navy ? HT.ink : HT.mint)
+                  ? (_mappedPalette(context)
+                      ? AppPalette.of(context).action
+                      : (navy ? HT.ink : HT.mint))
                   : null,
           boxShadow: onPressed == null || accountPlain(context)
               ? null
@@ -547,7 +599,9 @@ class AccountButton extends StatelessWidget {
           style: FilledButton.styleFrom(
               backgroundColor: Colors.transparent,
               disabledBackgroundColor: Colors.transparent,
-              foregroundColor: navy ? Colors.white : HT.ink,
+              foregroundColor: _mappedPalette(context)
+                  ? AppPalette.of(context).onAction
+                  : (navy ? Colors.white : HT.ink),
               disabledForegroundColor: const Color(0xFF8696A6),
               minimumSize: const Size(double.infinity, 54),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -587,24 +641,31 @@ class AccountStatus extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            color: success
-                ? const Color(0xFFD9F5E3)
-                : warning
-                    ? const Color(0xFFFFF1D6)
-                    : error
-                        ? const Color(0xFFFFDDE0)
-                        : const Color(0xFFE2E8F0)),
+            border: _mappedPalette(context)
+                ? Border.all(color: AppPalette.of(context).ink, width: 2)
+                : null,
+            color: _mappedPalette(context)
+                ? AppPalette.of(context).surface
+                : success
+                    ? const Color(0xFFD9F5E3)
+                    : warning
+                        ? const Color(0xFFFFF1D6)
+                        : error
+                            ? const Color(0xFFFFDDE0)
+                            : const Color(0xFFE2E8F0)),
         child: Text(label ?? status,
             style: TextStyle(
                 fontFamily: 'OpenSans',
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: success
-                    ? const Color(0xFF146B3A)
-                    : warning
-                        ? const Color(0xFF7A4B00)
-                        : error
-                            ? const Color(0xFFB3202F)
-                            : const Color(0xFF334155))));
+                color: _mappedPalette(context)
+                    ? AppPalette.of(context).ink
+                    : success
+                        ? const Color(0xFF146B3A)
+                        : warning
+                            ? const Color(0xFF7A4B00)
+                            : error
+                                ? const Color(0xFFB3202F)
+                                : const Color(0xFF334155))));
   }
 }
