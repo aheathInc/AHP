@@ -107,6 +107,7 @@ class _CheckInsScreenState extends State<CheckInsScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(S.checkIns)),
       body: _loading
           ? const AccountLoading()
@@ -154,6 +155,7 @@ class _CheckInsScreenState extends State<CheckInsScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: AccountPanel(
+                        semanticsLabel: L.tr('Daktari anataka kujua hali yako'),
                         accent: AppPalette.of(context).amber,
                         onTap: c['_local_sync_status'] == 'queued' ||
                                 c['_local_sync_status'] == 'sending'
@@ -388,6 +390,7 @@ class _CheckInFormState extends State<_CheckInForm> {
       'Vizuri sana',
     ];
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Hali yako'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),

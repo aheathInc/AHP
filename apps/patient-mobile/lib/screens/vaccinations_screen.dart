@@ -69,6 +69,7 @@ class _VaccinationsScreenState extends State<VaccinationsScreen> {
     final given = _rows.where((v) => v['status'] == 'administered').toList();
 
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(S.vaccinations)),
       body: _loading
           ? const AccountLoading()
