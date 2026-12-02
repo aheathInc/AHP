@@ -1,3 +1,4 @@
+import '../core/app_preferences.dart';
 import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
@@ -174,6 +175,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
+        if (AppPreferences.instance.reduceMotion ||
+            MediaQuery.disableAnimationsOf(context)) {
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+          return;
+        }
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
           duration: const Duration(milliseconds: 180),

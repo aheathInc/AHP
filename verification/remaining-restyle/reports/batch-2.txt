@@ -35,4 +35,4 @@ No live backend mutations or production deployment.
 Existing mixed-language source strings preserved. Raw statuses: unreported,
 taken, missed, confirmed, queued, failed; screening statuses and risk bands remain
 unchanged. AFPE red/yellow/green/incomplete values are not diagnoses.
-PR depends on batch 1 and the uncommitted preceding shared design kit.
+PR depends on batch 1, which now includes the eight required shared-kit files.
