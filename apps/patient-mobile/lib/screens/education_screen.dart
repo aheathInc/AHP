@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'patient_community_screen.dart' show emergency;
 import 'package:flutter/material.dart';
@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/patient_experience.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 
 class EducationScreen extends StatefulWidget {
   const EducationScreen({super.key, this.onDiagnostic});
@@ -78,14 +77,18 @@ class _EducationScreenState extends State<EducationScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Elimu ya afya'))),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AccountLoading()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.symmetric(
+                    horizontal: ((MediaQuery.sizeOf(context).width - 640) / 2)
+                        .clamp(14.0, double.infinity),
+                    vertical: 20),
                 children: [
                   TextField(
                       controller: _search,
@@ -98,19 +101,19 @@ class _EducationScreenState extends State<EducationScreen> {
                               onPressed: _load,
                               icon: const Icon(Icons.search),
                               tooltip: L.tr('Tafuta')))),
-                  const SizedBox(height: 16),
+                  const Padding(padding: EdgeInsets.only(top: 16)),
                   Text(
                     L.tr(
                         'Makala yaliyochapishwa na kukaguliwa. Maudhui yanaonyeshwa katika lugha iliyohifadhiwa.'),
                   ),
                   if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Notice(_error!),
+                    const Padding(padding: EdgeInsets.only(top: 12)),
+                    AccountNotice(_error!),
                   ],
                   if (_error == null && _articles.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 20),
-                      child: Empty(
+                      child: AccountEmpty(
                           L.tr('Hakuna makala zilizochapishwa kwa sasa.')),
                     ),
                   ..._articles.map((article) {
@@ -120,7 +123,8 @@ class _EducationScreenState extends State<EducationScreen> {
                         L.tr('Elimu ya afya');
                     return Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Panel(
+                      child: AccountPanel(
+                        semanticsLabel: article['title'] as String,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => EducationArticleScreen(
@@ -140,7 +144,7 @@ class _EducationScreenState extends State<EducationScreen> {
                                     article['title'] as String,
                                     style: const TextStyle(
                                       fontSize: 17,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ),
@@ -150,9 +154,9 @@ class _EducationScreenState extends State<EducationScreen> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 5),
+                            const Padding(padding: EdgeInsets.only(top: 5)),
                             Text(article['summary'] as String),
-                            const SizedBox(height: 8),
+                            const Padding(padding: EdgeInsets.only(top: 8)),
                             Text(
                               L.tr("{0}  |  {1}  |  Imechapishwa", [
                                 category,
@@ -220,44 +224,48 @@ class _EducationArticleScreenState extends State<EducationArticleScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Makala ya afya'))),
       body: _article == null
           ? Center(
               child: _error == null
                   ? const CircularProgressIndicator()
-                  : Notice(_error!),
+                  : AccountNotice(_error!),
             )
           : ListView(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.symmetric(
+                  horizontal: ((MediaQuery.sizeOf(context).width - 640) / 2)
+                      .clamp(14.0, double.infinity),
+                  vertical: 20),
               children: [
                 Text(
                   widget.category,
                   style: TextStyle(color: AppPalette.of(context).petrol),
                 ),
-                const SizedBox(height: 8),
+                const Padding(padding: EdgeInsets.only(top: 8)),
                 Text(
                   _article!['title'] as String,
                   style: const TextStyle(
                     fontSize: 23,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const Padding(padding: EdgeInsets.only(top: 8)),
                 Text(L
                     .tr("Lugha: {0}", [_article!['language'] ?? 'haijatajwa'])),
-                const SizedBox(height: 12),
+                const Padding(padding: EdgeInsets.only(top: 12)),
                 Text(
                   _article!['summary'] as String? ?? '',
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
-                const SizedBox(height: 16),
+                const Padding(padding: EdgeInsets.only(top: 16)),
                 if ((_article!['body'] as String?)?.isNotEmpty ?? false)
                   Text(
                     _article!['body'] as String,
-                    style: const TextStyle(fontSize: 16, height: 1.5),
+                    style: const TextStyle(fontSize: 16, height: 1.6),
                   ),
-                const SizedBox(height: 16),
+                const Padding(padding: EdgeInsets.only(top: 16)),
                 if ((_article!['disease_guide'] as Map?)?.isNotEmpty ??
                     false) ...[
                   for (final section in {
@@ -272,14 +280,20 @@ class _EducationArticleScreenState extends State<EducationArticleScreen> {
                         padding: const EdgeInsets.only(top: 20, bottom: 8),
                         child: Text(section.value,
                             style: Theme.of(context).textTheme.titleLarge)),
-                    Text(
-                        _article!['disease_guide'][section.key] ??
-                            L.tr('Taarifa hii haijaongezwa.'),
-                        style: Theme.of(context).textTheme.bodyLarge),
+                    if (section.key == 'warning_signs')
+                      AccountNotice(
+                          _article!['disease_guide'][section.key] ??
+                              L.tr('Taarifa hii haijaongezwa.'),
+                          danger: true)
+                    else
+                      Text(
+                          _article!['disease_guide'][section.key] ??
+                              L.tr('Taarifa hii haijaongezwa.'),
+                          style: Theme.of(context).textTheme.bodyLarge),
                   ],
                 ],
-                const SizedBox(height: 16),
-                Text(L.tr(
+                const Padding(padding: EdgeInsets.only(top: 16)),
+                AccountNotice(L.tr(
                     'Elimu hii si utambuzi wa ugonjwa wala agizo la dawa. Ongea na mtaalamu kuhusu hali yako.')),
                 TextButton.icon(
                     onPressed: () => emergency(context),
