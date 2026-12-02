@@ -144,6 +144,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
         _rows.where((r) => r['reported_status'] != 'unreported').toList();
 
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(S.medications)),
       body: _loading
           ? const AccountLoading()

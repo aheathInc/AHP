@@ -73,6 +73,7 @@ class _AfpeReportScreenState extends State<AfpeReportScreen> {
     };
     final language = AppPreferences.instance.language == 'sw' ? 'sw' : 'en';
     return AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Mwenendo wa afya yangu'))),
         body: ListView(
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
