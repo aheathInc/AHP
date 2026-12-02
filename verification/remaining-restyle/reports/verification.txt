@@ -1,9 +1,9 @@
 Verification summary — four UI review branches
 
-Clean isolated PR stack: 259 tests passed, 14 opt-in/live tests skipped before
-final accessibility review fixes. No isolated-suite failures.
-After review fixes: 83 targeted behavior/layout/keyboard tests passed, plus two
-new semantic/palette regression tests. Final full isolated run pending below.
+Final clean isolated PR stack: 261 tests passed, 14 opt-in/live tests skipped;
+no failures. This run includes the final accessibility review fixes and the two
+new semantic/palette tests. Targeted behavior/layout/keyboard run also passed
+83 tests before the final full-suite run.
 Analyzer: no errors/warnings; info diagnostics remain in existing code.
 Root workspace full suite: 429 passed, 15 skipped, 7 failures in unrelated
 pre-existing auth/settings/emergency/medicine tests. The isolated PR checkout
