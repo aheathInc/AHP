@@ -1,0 +1,38 @@
+Batch 2 review checkpoint
+Reuses AccountScaffold/Panel/Notice/Empty/Loading/Section/Button/Status and
+SettingsRadioCard. No new production shared components or strings.
+
+Baseline: CheckIns lists cached check-ins and submits via Api.postDurable;
+existing validation, urgent answers, assistant request and queued/server wording
+remain. AFPE loads a cycle report and saves fallback preferences online, with
+identity checks. Standalone Medications loads account-scoped adherence logs and
+uses the existing durable outbox. Screening loads invitations/programmes/risk
+scores and retains accept/defer/decline behavior. Vaccinations is read-only.
+
+5. Kit applied: scaffold, radio choices, fields, notices, loading, submit.
+   Original symptom grouping, severity slider and result wording retained.
+6. Partial: AFPE disclaimer is an info card; existing score ring, history and
+   channel selector remain. No invented cycle selector/statistics; hero pending.
+7. Kit applied: Pending/Answered sections, glass log cards, teal confirmation,
+   pending/failed sync pills with original copy. Confirmed label not invented.
+8. Kit applied: invitation/risk cards and full disclaimer; narrow-safe vertically
+   stacked existing actions. Decorative programme header bands pending.
+9. Kit applied: due/pending record cards and warning pills. Existing administered
+   records retained. No fabricated third group or edit actions.
+
+Overlap: standalone Medications uses adherence-logs/outbox, while Care Continuity
+uses server-confirmed cycle doses. MedicationFollowup and PatientCareMedicines
+remain separate existing routes; no consolidation or rerouting performed.
+
+Validation: analyzer has no errors/warnings (118 info diagnostics before last
+minor presentation adjustment). Existing offline suite: 9 passed, 2 failures in
+unmodified PatientCareMedicines locale initialization and Emergency finder;
+live acceptance skipped without credentials. Synthetic screenshot test passed
+for Screening, Vaccinations and CheckIns at 390x844, default scale. This does NOT
+verify all requested states, 360/1.3, keyboard or independent settings matrix.
+No live backend mutations or production deployment.
+
+Existing mixed-language source strings preserved. Raw statuses: unreported,
+taken, missed, confirmed, queued, failed; screening statuses and risk bands remain
+unchanged. AFPE red/yellow/green/incomplete values are not diagnoses.
+PR depends on batch 1 and the uncommitted preceding shared design kit.

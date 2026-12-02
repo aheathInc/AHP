@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +7,6 @@ import '../core/api.dart';
 import '../core/session.dart';
 import '../core/strings.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 
 /// Vaccination record and schedule for the active patient profile.
 class VaccinationsScreen extends StatefulWidget {
@@ -69,27 +68,27 @@ class _VaccinationsScreenState extends State<VaccinationsScreen> {
         .toList();
     final given = _rows.where((v) => v['status'] == 'administered').toList();
 
-    return PatientScaffold(
+    return AccountScaffold(
       appBar: AppBar(title: Text(S.vaccinations)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AccountLoading()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
                 children: [
                   if (_error != null) ...[
-                    Notice(_error!),
-                    const SizedBox(height: 16),
+                    AccountNotice(_error!),
+                    const Padding(padding: EdgeInsets.only(top: 16)),
                   ],
-                  SectionTitle(L.tr('Zinazosubiri')),
+                  AccountSection(L.tr('Zinazosubiri')),
                   if (due.isEmpty)
-                    Empty(L.tr('Hakuna chanjo inayosubiri.'))
+                    AccountEmpty(L.tr('Hakuna chanjo inayosubiri.'))
                   else
                     ...due.map(
                       (v) => Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: Panel(
+                        child: AccountPanel(
                           accent: v['status'] == 'overdue'
                               ? AppPalette.of(context).clay
                               : AppPalette.of(context).amber,
@@ -104,17 +103,11 @@ class _VaccinationsScreenState extends State<VaccinationsScreen> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              Text(
-                                v['status'] == 'overdue'
-                                    ? L.tr(
-                                        'Muda umepita — nenda kituo cha afya')
-                                    : L.tr('Inasubiri'),
-                                style: TextStyle(
-                                  color: v['status'] == 'overdue'
-                                      ? AppPalette.of(context).clay
-                                      : AppPalette.of(context).amber,
-                                ),
-                              ),
+                              AccountStatus('pending',
+                                  label: v['status'] == 'overdue'
+                                      ? L.tr(
+                                          'Muda umepita — nenda kituo cha afya')
+                                      : L.tr('Inasubiri')),
                               Text(
                                 L.tr("Inahitajika: {0}", [_date(v['due_at'])]),
                                 style: TextStyle(
@@ -127,8 +120,8 @@ class _VaccinationsScreenState extends State<VaccinationsScreen> {
                       ),
                     ),
                   if (given.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    SectionTitle(L.tr('Ulizopata')),
+                    const Padding(padding: EdgeInsets.only(top: 24)),
+                    AccountSection(L.tr('Ulizopata')),
                     ...given.map((v) {
                       final at = DateTime.tryParse(
                         v['administered_at'] as String? ?? '',

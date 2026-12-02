@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -9,7 +9,6 @@ import '../core/phone.dart';
 import '../core/session.dart';
 import '../core/strings.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 
 /// The medication schedule, readable with no signal.
 ///
@@ -144,17 +143,17 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
     final done =
         _rows.where((r) => r['reported_status'] != 'unreported').toList();
 
-    return PatientScaffold(
+    return AccountScaffold(
       appBar: AppBar(title: Text(S.medications)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AccountLoading()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
                 children: [
                   if (!_online) ...[
-                    Notice(
+                    AccountNotice(
                       _lastSyncedAt == null
                           ? L.tr(
                               'Hakuna mtandao. Hakuna ratiba iliyosawazishwa kwenye kifaa hiki.')
@@ -164,22 +163,22 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                                   DateFormat('d MMM y, HH:mm')
                                       .format(_lastSyncedAt!.toLocal())
                                 ]),
-                      tone: NoticeTone.attention,
+                      warning: true,
                     ),
-                    const SizedBox(height: 16),
+                    const Padding(padding: EdgeInsets.only(top: 16)),
                   ],
                   if (_message != null) ...[
-                    Notice(_message!, tone: NoticeTone.attention),
-                    const SizedBox(height: 12),
+                    AccountNotice(_message!, warning: true),
+                    const Padding(padding: EdgeInsets.only(top: 12)),
                   ],
-                  SectionTitle(L.tr('Zinazosubiri jibu')),
+                  AccountSection(L.tr('Zinazosubiri jibu')),
                   if (due.isEmpty)
-                    Empty(L.tr('Huna dawa inayosubiri jibu kwa sasa.'))
+                    AccountEmpty(L.tr('Huna dawa inayosubiri jibu kwa sasa.'))
                   else
                     ...due.map(_dueCard),
                   if (done.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    SectionTitle(L.tr('Ulizojibu')),
+                    const Padding(padding: EdgeInsets.only(top: 24)),
+                    AccountSection(L.tr('Ulizojibu')),
                     ...done.map(_doneRow),
                   ],
                 ],
@@ -192,7 +191,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
     final at = DateTime.tryParse(r['scheduled_at'] as String? ?? '');
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Panel(
+      child: AccountPanel(
         accent: AppPalette.of(context).amber,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,11 +205,12 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                 DateFormat('d MMM, HH:mm').format(at.toLocal()),
                 style: TextStyle(color: AppPalette.of(context).inkSoft),
               ),
-            const SizedBox(height: 14),
+            const Padding(padding: EdgeInsets.only(top: 14)),
             Row(
               children: [
                 Expanded(
-                  child: FilledButton(
+                  child: AccountButton(
+                    navy: false,
                     onPressed: () => _report(r['id'] as String, 'taken'),
                     child: Text(S.taken),
                   ),
@@ -242,8 +242,10 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
     final taken = r['reported_status'] == 'taken';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
+      child: AccountPanel(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
           Icon(
             taken ? Icons.check : Icons.close,
             size: 18,
@@ -258,20 +260,14 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
               style: const TextStyle(fontSize: 15),
             ),
           ),
-          if (syncStatus == 'queued')
-            Text(
-              L.tr('Pending sync — haijathibitishwa'),
-              style:
-                  TextStyle(fontSize: 12, color: AppPalette.of(context).amber),
-            ),
-          if (syncStatus == 'failed')
-            Text(
-              L.tr('Inahitaji kuangaliwa mtandaoni'),
-              style:
-                  TextStyle(fontSize: 12, color: AppPalette.of(context).clay),
-            ),
-        ],
-      ),
+        ]),
+        if (syncStatus == 'queued')
+          AccountStatus('pending',
+              label: L.tr('Pending sync — haijathibitishwa')),
+        if (syncStatus == 'failed')
+          AccountStatus('failed',
+              label: L.tr('Inahitaji kuangaliwa mtandaoni')),
+      ])),
     );
   }
 }
