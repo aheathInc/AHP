@@ -1,0 +1,26 @@
+Verification summary — four UI review branches
+
+Clean isolated PR stack: 259 tests passed, 14 opt-in/live tests skipped before
+final accessibility review fixes. No isolated-suite failures.
+After review fixes: 83 targeted behavior/layout/keyboard tests passed, plus two
+new semantic/palette regression tests. Final full isolated run pending below.
+Analyzer: no errors/warnings; info diagnostics remain in existing code.
+Root workspace full suite: 429 passed, 15 skipped, 7 failures in unrelated
+pre-existing auth/settings/emergency/medicine tests. The isolated PR checkout
+passes those tracked tests; do not merge unrelated workspace changes to fix them.
+
+Review findings resolved: actionable education/check-in cards have semantic
+names; referral follow-up instructions are outside the expander; accessible
+palettes map through an opt-in scope, leaving preceding screens unchanged.
+The reviewer assessed those three findings only, not full visual compliance.
+
+No new localization keys/strings or packages. No auth_destination, API, schema,
+repository, outbox or production changes. No live patient content used in tests.
+Shared components were reused and committed as explicit dependencies.
+
+Still unverified: complete per-screen independent settings/state matrix,
+physical-device smoothness, TalkBack on Android, map permissions/GPS, and all
+keyboard combinations. ADB reports no attached Pixel 4. Draft PRs are not a
+claim of pixel-perfect mockup completion; see per-batch visual differences.
+Impeccable native review used; HTML/CSS detector is inapplicable to Flutter.
+Pre-existing PRODUCT/DESIGN sidecar drift was not repaired as part of this task.

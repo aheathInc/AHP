@@ -32,4 +32,4 @@ and focused. Synthetic Feedback screenshot test passed at 390x844. Full settings
 matrix and physical-device performance are not claimed; ADB has no device.
 No new localized copy. Cancel reuses 'Ghairi'; all existing mixed-language strings
 and backend report statuses retained. No production deployment.
-Draft depends on earlier batches and unpublished shared-kit prerequisite.
+Draft depends on earlier batches; the shared-kit prerequisite is now committed in batch 1.
