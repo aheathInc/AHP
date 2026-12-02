@@ -135,6 +135,7 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(S.screening)),
       body: _loading
           ? const AccountLoading()
