@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -8,7 +8,6 @@ import '../core/patient_experience.dart';
 import '../core/session.dart';
 import '../core/strings.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 
 /// Screening invitations and risk scores (FR-PS-01 to 03).
 ///
@@ -115,7 +114,8 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
               // the test is for. Without it a decline teaches nobody anything.
               child: Text(
                 L.tr('Kwa nini huwezi kwenda?'),
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
               ),
             ),
             ...reasons.map(
@@ -134,27 +134,28 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(S.screening)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AccountLoading()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
                 children: [
                   if (_error != null) ...[
-                    Notice(_error!),
-                    const SizedBox(height: 16),
+                    AccountNotice(_error!),
+                    const Padding(padding: EdgeInsets.only(top: 16)),
                   ],
-                  SectionTitle(L.tr('Mialiko ya uchunguzi')),
+                  AccountSection(L.tr('Mialiko ya uchunguzi')),
                   if (_invitations.isEmpty)
-                    Empty(L.tr('Huna mwaliko wa uchunguzi kwa sasa.'))
+                    AccountEmpty(L.tr('Huna mwaliko wa uchunguzi kwa sasa.'))
                   else
                     ..._invitations.map(
                       (i) => Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Panel(
+                        child: AccountPanel(
                           accent: AppPalette.of(context).amber,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,19 +176,21 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const Padding(padding: EdgeInsets.only(top: 12)),
                               Text(L.tr(
                                   "Ulipokea: {0}", [_date(i['invited_at'])])),
                               if (i['responded_at'] != null)
                                 Text(L.tr("Ulijibu: {0}",
                                     [_date(i['responded_at'])])),
                               if (i['status'] == 'pending') ...[
-                                const SizedBox(height: 12),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
+                                const Padding(
+                                    padding: EdgeInsets.only(top: 12)),
+                                Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    FilledButton(
+                                    AccountButton(
+                                      navy: false,
                                       onPressed: () =>
                                           _respond(i['id'] as String, 'accept'),
                                       child: Text(L.tr('Nitakwenda')),
@@ -210,11 +213,13 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 28),
-                  SectionTitle(L.tr('Alama za kinga zilizohesabiwa na huduma')),
-                  Text(L.tr('Alama hizi si utambuzi wa ugonjwa.')),
+                  const Padding(padding: EdgeInsets.only(top: 28)),
+                  AccountSection(
+                      L.tr('Alama za kinga zilizohesabiwa na huduma')),
+                  AccountNotice(L.tr('Alama hizi si utambuzi wa ugonjwa.')),
                   if (_scores.isEmpty)
-                    Empty(L.tr('Bado hakuna alama za hatari zilizohesabiwa.'))
+                    AccountEmpty(
+                        L.tr('Bado hakuna alama za hatari zilizohesabiwa.'))
                   else
                     ..._scores.map(_scoreCard),
                 ],
@@ -234,7 +239,7 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
     final band = s['band'] as String? ?? 'haijatajwa';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Panel(
+      child: AccountPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -242,7 +247,7 @@ class _ScreeningScreenState extends State<ScreeningScreen> {
               s['condition_code'] as String? ?? '',
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
             ),
-            const SizedBox(height: 4),
+            const Padding(padding: EdgeInsets.only(top: 4)),
             Text(
               L.tr("Alama ya huduma: {0}  |  Kiwango: {1}", [s['score'], band]),
               style: TextStyle(

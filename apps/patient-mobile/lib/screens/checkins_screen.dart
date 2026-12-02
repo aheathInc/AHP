@@ -1,4 +1,5 @@
-import '../widgets/patient_ui.dart';
+import '../features/account/settings_options.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import '../core/app_preferences.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +11,6 @@ import '../core/phone.dart';
 import '../core/session.dart';
 import '../core/strings.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 
 /// Scheduled check-ins (FR-FU-02). Answers outside the clinician's thresholds
 /// are flagged as a deviation by the server — never here. A client that
@@ -106,40 +106,41 @@ class _CheckInsScreenState extends State<CheckInsScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(S.checkIns)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AccountLoading()
           : ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
               children: [
                 if (!_online) ...[
-                  Notice(
+                  AccountNotice(
                     L.tr(
                         'Hakuna mtandao. Maswali ya follow-up hayajahifadhiwa kwa matumizi offline.'),
-                    tone: NoticeTone.attention,
+                    warning: true,
                   ),
                   if (_syncStates.values.any(
                     (status) => status == 'queued' || status == 'sending',
                   ))
-                    Notice(
+                    AccountNotice(
                       L.tr(
                           'Pending sync: jibu la follow-up linasubiri uthibitisho wa seva.'),
-                      tone: NoticeTone.attention,
+                      warning: true,
                     ),
                   if (_syncStates.values.any((status) => status == 'failed'))
-                    Notice(
+                    AccountNotice(
                       L.tr('Jibu la awali linahitaji kuangaliwa mtandaoni.'),
-                      tone: NoticeTone.attention,
+                      warning: true,
                     ),
-                  const SizedBox(height: 16),
+                  const Padding(padding: EdgeInsets.only(top: 16)),
                 ],
                 if (_error != null) ...[
-                  Notice(_error!),
-                  const SizedBox(height: 16),
+                  AccountNotice(_error!),
+                  const Padding(padding: EdgeInsets.only(top: 16)),
                 ],
                 if (_items.isEmpty)
-                  Empty(
+                  AccountEmpty(
                     _online
                         ? L.tr(
                             'Huna swali linalosubiri jibu. Hii ni habari njema.')
@@ -153,7 +154,8 @@ class _CheckInsScreenState extends State<CheckInsScreen> {
                     );
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Panel(
+                      child: AccountPanel(
+                        semanticsLabel: L.tr('Daktari anataka kujua hali yako'),
                         accent: AppPalette.of(context).amber,
                         onTap: c['_local_sync_status'] == 'queued' ||
                                 c['_local_sync_status'] == 'sending'
@@ -181,7 +183,7 @@ class _CheckInsScreenState extends State<CheckInsScreen> {
                                     'Jibu la awali halikuthibitishwa; unganisha intaneti kabla ya kujibu tena.'),
                               ),
                             if (at != null) ...[
-                              const SizedBox(height: 4),
+                              const Padding(padding: EdgeInsets.only(top: 4)),
                               Text(
                                 DateFormat('d MMM, HH:mm').format(at.toLocal()),
                                 style: TextStyle(
@@ -387,31 +389,32 @@ class _CheckInFormState extends State<_CheckInForm> {
       'Vizuri',
       'Vizuri sana',
     ];
-    return PatientScaffold(
+    return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Hali yako'))),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
         children: [
-          Notice(
+          AccountNotice(
               L.tr(
                   'Ikiwa una maumivu ya kifua, shida ya kupumua, damu nyingi, homa kali au hali inazidi kuwa mbaya, tafuta huduma ya dharura sasa.'),
-              tone: NoticeTone.problem),
-          const SizedBox(height: 12),
+              danger: true),
+          const Padding(padding: EdgeInsets.only(top: 12)),
           if (_submitted || _queued) ...[
-            Notice(
+            AccountNotice(
               _message ?? L.tr('Jibu limehifadhiwa na seva.'),
-              tone: NoticeTone.attention,
+              warning: true,
             ),
             if (_urgent) ...[
-              const SizedBox(height: 12),
-              Notice(
+              const Padding(padding: EdgeInsets.only(top: 12)),
+              AccountNotice(
                 L.tr(
                     'Ikiwa una maumivu ya kifua, shida ya kupumua, damu nyingi, homa kali au hali inazidi kuwa mbaya, tafuta huduma ya dharura sasa.'),
-                tone: NoticeTone.problem,
+                danger: true,
               ),
             ],
-            const SizedBox(height: 16),
-            FilledButton(
+            const Padding(padding: EdgeInsets.only(top: 16)),
+            AccountButton(
               onPressed: () => Navigator.of(context).pop(_submitted || _queued),
               child: Text(L.tr('Funga')),
             ),
@@ -420,46 +423,22 @@ class _CheckInFormState extends State<_CheckInForm> {
               L.tr('Unajisikiaje leo?'),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
             ),
-            const SizedBox(height: 16),
+            const Padding(padding: EdgeInsets.only(top: 16)),
             ...List.generate(5, (i) {
               final value = i + 1;
               final selected = _feeling == value;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: InkWell(
-                  onTap: () => setState(() => _feeling = value),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? AppPalette.of(context).petrol
-                          : Colors.white,
-                      border: Border.all(
-                        color: selected
-                            ? AppPalette.of(context).petrol
-                            : AppPalette.of(context).line,
-                      ),
-                    ),
-                    child: Text(
-                      labels[i],
-                      style: TextStyle(
-                        fontSize: 17,
-                        color: selected
-                            ? Colors.white
-                            : AppPalette.of(context).ink,
-                      ),
-                    ),
-                  ),
-                ),
+                child: SettingsRadioCard(
+                    title: labels[i],
+                    selected: selected,
+                    onChanged: () => setState(() => _feeling = value)),
               );
             }),
-            const SizedBox(height: 16),
+            const Padding(padding: EdgeInsets.only(top: 16)),
             Text(L.tr('Dalili za hatari'),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 4),
+                style: const TextStyle(fontWeight: FontWeight.w500)),
+            const Padding(padding: EdgeInsets.only(top: 4)),
             Text(
                 L.tr(
                     'Chagua Ndiyo au Hapana kwa kila swali. Jibu la Ndiyo litawekewa alama kwa mapitio ya kliniki.'),
@@ -472,7 +451,7 @@ class _CheckInFormState extends State<_CheckInForm> {
                 L.tr('Una shida kubwa ya kupumua?'),
                 _difficultyBreathing,
                 (v) => setState(() => _difficultyBreathing = v)),
-            const SizedBox(height: 8),
+            const Padding(padding: EdgeInsets.only(top: 8)),
             TextField(
               controller: _temperature,
               keyboardType:
@@ -481,10 +460,10 @@ class _CheckInFormState extends State<_CheckInForm> {
                   labelText: L.tr('Joto la mwili °C (hiari)'),
                   hintText: L.tr('Mfano: 37.5')),
             ),
-            const SizedBox(height: 20),
+            const Padding(padding: EdgeInsets.only(top: 20)),
             if (_afpe) ...[
               if (_assistantPrompt != null)
-                Notice(_assistantPrompt!, tone: NoticeTone.attention),
+                AccountNotice(_assistantPrompt!, warning: true),
               OutlinedButton(
                   onPressed: _assistantBusy ? null : _askAssistant,
                   child: Text(L.tr('Msaidizi wa ufuatiliaji'))),
@@ -514,20 +493,20 @@ class _CheckInFormState extends State<_CheckInForm> {
                             'spo2': 'Oksijeni kwenye damu (%)'
                           }[e.key] ??
                           e.key)))),
-              const SizedBox(height: 16),
+              const Padding(padding: EdgeInsets.only(top: 16)),
             ],
             Text(
               L.tr('Kuna kitu kingine unataka daktari ajue?'),
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
-            const SizedBox(height: 8),
+            const Padding(padding: EdgeInsets.only(top: 8)),
             TextField(controller: _note, maxLines: 3),
             if (_message != null) ...[
-              const SizedBox(height: 16),
-              Notice(_message!, tone: NoticeTone.attention),
+              const Padding(padding: EdgeInsets.only(top: 16)),
+              AccountNotice(_message!, warning: true),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
+            const Padding(padding: EdgeInsets.only(top: 24)),
+            AccountButton(
               onPressed: _busy ? null : _submit,
               child: Text(_busy ? 'Inatuma...' : S.send),
             ),
@@ -543,13 +522,17 @@ class _CheckInFormState extends State<_CheckInForm> {
         padding: const EdgeInsets.only(top: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(question),
-          const SizedBox(height: 4),
+          const Padding(padding: EdgeInsets.only(top: 4)),
           Wrap(spacing: 8, children: [
             ChoiceChip(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 label: Text(L.tr('Ndiyo')),
                 selected: value == true,
                 onSelected: (_) => onChanged(true)),
             ChoiceChip(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 label: Text(L.tr('Hapana')),
                 selected: value == false,
                 onSelected: (_) => onChanged(false)),
