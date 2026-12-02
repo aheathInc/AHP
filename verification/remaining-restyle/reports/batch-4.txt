@@ -1,0 +1,35 @@
+Batch 4 review checkpoint
+Files: patient_updates_screen.dart, feedback_screen.dart, profile_editor_screen.dart;
+remaining_profile_keyboard_test.dart. Shared account kit reused, no new packages.
+
+Baseline: Updates reads patient-platform notifications and existing reports.
+Feedback loads completed consultations and uses ConsentFeedbackFinanceRepository
+for rating and incident submission; anonymous is an existing checkbox, not a
+separate endpoint invented here. Account-linked feedback has its own existing
+tracking screen/route. ProfileEditor uses versioned PatientProfileRepository
+writes, account identity guard, existing field validation and conflict reload.
+No persistent draft storage was introduced; text survives an unconfirmed error
+exactly as before. There is no new draft-restored claim.
+
+14. Kit applied: section dots, notification/report glass rows, empty/loading
+    cards; original report resolution remains fully visible. No unread dot or
+    filters fabricated from missing fields. Existing open/non-open label mapping
+    remains unchanged; product should review how unknown report states are named.
+15. Kit applied: separate rating/incident sections and full notices, glass
+    fields, star-decorated existing score options, navy submissions and result
+    cards. Completed-consultation dropdown retained; no new anonymous/account
+    routing flow. Existing anonymity/privacy wording preserved, not strengthened.
+16. Kit applied: form card, styled fields, sticky Cancel/Save bar, warning
+    conflict notice and existing reload. Cancel uses the existing localized
+    cancel string and back navigation. Save still validates on submit, as before;
+    disabling until valid would change the existing validation behavior.
+
+Verification: seven existing profile tests passed, including versioned payloads,
+conflict/draft retention and account switching. Four keyboard/layout cases passed
+at 360x640, scales 1/1.3, light/dark, both personal and medical form variants;
+buttons remain above simulated 260dp keyboard and the input can be scrolled to
+and focused. Synthetic Feedback screenshot test passed at 390x844. Full settings
+matrix and physical-device performance are not claimed; ADB has no device.
+No new localized copy. Cancel reuses 'Ghairi'; all existing mixed-language strings
+and backend report statuses retained. No production deployment.
+Draft depends on earlier batches and unpublished shared-kit prerequisite.
