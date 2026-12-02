@@ -225,6 +225,7 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
           ])
         ]);
     return AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Pharmacy karibu nami')), actions: [
           IconButton(
               onPressed: () => setState(() => _fullscreen = !_fullscreen),

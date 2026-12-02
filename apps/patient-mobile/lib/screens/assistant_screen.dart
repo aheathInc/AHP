@@ -193,6 +193,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Msaidizi wa AI / Uliza A-Health'))),
       body: Column(
         children: [

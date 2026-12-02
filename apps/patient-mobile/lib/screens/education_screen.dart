@@ -78,6 +78,7 @@ class _EducationScreenState extends State<EducationScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Elimu ya afya'))),
       body: _loading
           ? const AccountLoading()
@@ -123,6 +124,7 @@ class _EducationScreenState extends State<EducationScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: AccountPanel(
+                        semanticsLabel: article['title'] as String,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => EducationArticleScreen(
@@ -223,6 +225,7 @@ class _EducationArticleScreenState extends State<EducationArticleScreen> {
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Makala ya afya'))),
       body: _article == null
           ? Center(
