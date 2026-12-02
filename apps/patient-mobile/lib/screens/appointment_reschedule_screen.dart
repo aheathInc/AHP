@@ -249,6 +249,7 @@ class _AppointmentRescheduleScreenState
   Widget build(BuildContext context) => PopScope(
       canPop: !_busy,
       child: AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Badilisha muda wa miadi'))),
         body: ListView(
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),

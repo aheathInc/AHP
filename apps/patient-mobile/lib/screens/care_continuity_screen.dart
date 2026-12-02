@@ -401,6 +401,7 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
     Localizations.localeOf(context);
     final data = _data;
     return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Ufuatiliaji wangu')), actions: [
         IconButton(
             tooltip: L.tr('Sasisha'),

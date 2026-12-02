@@ -401,6 +401,7 @@ class _FrontDeskScreenState extends State<FrontDeskScreen>
     Localizations.localeOf(context);
     final locked = _busy || _pendingRequest != null;
     return AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Huduma hospitalini'))),
         body: _sessionChanged
             ? Center(
