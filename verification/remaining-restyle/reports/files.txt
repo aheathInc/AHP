@@ -1,0 +1,46 @@
+Files in each stacked PR (relative to repository root)
+
+Batch 1
+apps/patient-mobile/lib/features/account/account_kit.dart
+apps/patient-mobile/lib/features/account/settings_options.dart
+apps/patient-mobile/lib/features/care/care_surfaces.dart
+apps/patient-mobile/lib/features/home/home_tokens.dart
+apps/patient-mobile/lib/features/home/widgets/glass_surface.dart
+apps/patient-mobile/lib/features/home/widgets/home_backdrop.dart
+apps/patient-mobile/lib/features/home/widgets/home_tap.dart
+apps/patient-mobile/lib/features/remaining/remaining_kit.dart
+apps/patient-mobile/lib/features/services/service_grid_tile.dart
+apps/patient-mobile/lib/screens/appointment_reschedule_screen.dart
+apps/patient-mobile/lib/screens/care_continuity_screen.dart
+apps/patient-mobile/lib/screens/front_desk_screen.dart
+apps/patient-mobile/lib/screens/referrals_screen.dart
+apps/patient-mobile/test/remaining_batch1_layout_test.dart
+verification/remaining-restyle/reports/batch-1.txt
+
+Batch 2
+apps/patient-mobile/lib/screens/afpe_report_screen.dart
+apps/patient-mobile/lib/screens/checkins_screen.dart
+apps/patient-mobile/lib/screens/medications_screen.dart
+apps/patient-mobile/lib/screens/screening_screen.dart
+apps/patient-mobile/lib/screens/vaccinations_screen.dart
+verification/remaining-restyle/reports/batch-2.txt
+
+Batch 3
+apps/patient-mobile/lib/screens/assistant_screen.dart
+apps/patient-mobile/lib/screens/education_screen.dart
+apps/patient-mobile/lib/screens/emergency_location_picker.dart
+apps/patient-mobile/lib/screens/pharmacy_map_screen.dart
+apps/patient-mobile/test/remaining_accessibility_test.dart
+verification/remaining-restyle/reports/batch-3.txt
+
+Batch 4
+apps/patient-mobile/lib/screens/feedback_screen.dart
+apps/patient-mobile/lib/screens/patient_updates_screen.dart
+apps/patient-mobile/lib/screens/profile_editor_screen.dart
+apps/patient-mobile/test/remaining_profile_keyboard_test.dart
+verification/remaining-restyle/reports/batch-4.txt
+verification/remaining-restyle/reports/verification.txt
+
+Shared kit: reused existing account/home/care/settings files; published eight dependencies in batch 1.
+Created presentation helpers: RemainingHero, StatusTracker, NumberedSection, RemainingTabs.
+Extended AccountScaffold with an opt-in accessible palette scope; preceding screens default to their original styling.

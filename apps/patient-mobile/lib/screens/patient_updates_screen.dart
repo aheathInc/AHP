@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 import '../core/api.dart';
@@ -60,10 +60,11 @@ class _PatientUpdatesScreenState extends State<PatientUpdatesScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Taarifa na ripoti zangu'))),
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const AccountLoading()
             : RefreshIndicator(
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.all(20), children: [
@@ -72,34 +73,35 @@ class _PatientUpdatesScreenState extends State<PatientUpdatesScreen> {
                     TextButton(
                         onPressed: _load, child: Text(L.tr('Jaribu tena')))
                   ],
-                  Text(L.tr('Taarifa za karibuni'),
-                      style: Theme.of(context).textTheme.titleLarge),
+                  AccountSection(L.tr('Taarifa za karibuni')),
                   if (_updates.isEmpty)
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Text(L.tr('Hakuna taarifa mpya.'))),
+                        child: AccountEmpty(L.tr('Hakuna taarifa mpya.'))),
                   for (final n in _updates)
-                    ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.notifications_outlined),
-                        title: Text(L.tr(label(n['templateKey']))),
-                        subtitle: Text(n['createdAt']
-                            .toString()
-                            .replaceFirst('T', ' ')
-                            .substring(0, 16))),
+                    AccountPanel(
+                        child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.notifications_outlined),
+                            title: Text(L.tr(label(n['templateKey']))),
+                            subtitle: Text(n['createdAt']
+                                .toString()
+                                .replaceFirst('T', ' ')
+                                .substring(0, 16)))),
                   const Divider(),
-                  Text(L.tr('Ripoti ulizowasilisha'),
-                      style: Theme.of(context).textTheme.titleLarge),
+                  AccountSection(L.tr('Ripoti ulizowasilisha')),
                   if (_reports.isEmpty)
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Text(L.tr('Hakuna ripoti ulizowasilisha.'))),
+                        child: AccountEmpty(
+                            L.tr('Hakuna ripoti ulizowasilisha.'))),
                   for (final r in _reports)
-                    ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(r['reason']),
-                        subtitle: Text(
-                            '${r['status'] == 'open' ? L.tr('Inasubiri uchunguzi') : L.tr('Imepitiwa')}\n${r['resolution'] ?? ''}'))
+                    AccountPanel(
+                        child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(r['reason']),
+                            subtitle: Text(
+                                '${r['status'] == 'open' ? L.tr('Inasubiri uchunguzi') : L.tr('Imepitiwa')}\n${r['resolution'] ?? ''}')))
                 ])));
   }
 }

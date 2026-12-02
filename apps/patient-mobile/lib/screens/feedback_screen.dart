@@ -1,11 +1,10 @@
+import '../features/remaining/remaining_kit.dart';
 import '../core/patient_labels.dart';
-import '../widgets/patient_ui.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/consent_feedback_finance.dart';
-import '../widgets/common.dart';
 
 const _incidentCategories = <String>[
   'clinical_care',
@@ -172,7 +171,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
+      paletteAware: true,
       appBar: AppBar(title: Text(L.tr('Maoni na malalamiko'))),
       body: RefreshIndicator(
         onRefresh: _loadCompleted,
@@ -180,23 +180,24 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             if (_error != null) ...[
-              Notice(_error!),
-              const SizedBox(height: 12)
+              AccountNotice(_error!),
+              const Padding(padding: EdgeInsets.only(top: 12))
             ],
-            SectionTitle(L.tr('Tathmini ya matibabu yaliyokamilika')),
-            Text(
+            AccountSection(L.tr('Tathmini ya matibabu yaliyokamilika')),
+            AccountNotice(
               L.tr(
                   'Tathmini hutumwa kwa huduma ya ubora; tathmini moja inaruhusiwa kwa kila ombi.'),
             ),
-            const SizedBox(height: 10),
+            const Padding(padding: EdgeInsets.only(top: 10)),
             if (_loading)
-              const Center(child: CircularProgressIndicator())
+              const AccountLoading()
             else if (_completed.isEmpty)
-              Empty(
+              AccountEmpty(
                   L.tr('Hakuna ombi lililokamilika linaloweza kutathminiwa.')),
             if (_completed.isNotEmpty) ...[
               DropdownButtonFormField<String>(
                 isExpanded: true,
+                itemHeight: null,
                 initialValue: _consultationId,
                 decoration: InputDecoration(
                   labelText: L.tr('Ombi lililokamilika'),
@@ -212,12 +213,16 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     ? null
                     : (value) => setState(() => _consultationId = value),
               ),
-              const SizedBox(height: 12),
+              const Padding(padding: EdgeInsets.only(top: 12)),
               Wrap(
                 spacing: 6,
                 children: [
                   for (var score = 1; score <= 5; score++)
                     ChoiceChip(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 12),
+                      avatar: Icon(
+                          _score >= score ? Icons.star : Icons.star_outline),
                       label: Text('$score'),
                       selected: _score == score,
                       onSelected: _busy || _rating != null
@@ -226,20 +231,20 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const Padding(padding: EdgeInsets.only(top: 10)),
               TextField(
                 controller: _ratingComment,
                 maxLength: 1000,
                 enabled: !_busy && _rating == null,
                 decoration: InputDecoration(labelText: L.tr('Maoni ya hiari')),
               ),
-              FilledButton(
+              AccountButton(
                 onPressed: _busy || _rating != null ? null : _submitRating,
                 child: Text(L.tr('Tuma tathmini')),
               ),
               if (_rating != null) ...[
-                const SizedBox(height: 8),
-                Panel(
+                const Padding(padding: EdgeInsets.only(top: 8)),
+                AccountPanel(
                   child: Text(
                     L.tr("Tathmini imehifadhiwa. Rejea: {0} · Alama: {1}",
                         [_rating!['id'], _rating!['score']]),
@@ -247,15 +252,16 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 ),
               ],
             ],
-            const SizedBox(height: 28),
-            SectionTitle(L.tr('Ripoti tukio au malalamiko')),
-            Text(
+            const Padding(padding: EdgeInsets.only(top: 28)),
+            AccountSection(L.tr('Ripoti tukio au malalamiko')),
+            AccountNotice(
               L.tr(
                   'Ripoti itahifadhiwa kwa timu ya ubora. Hali itaonyeshwa kama ilivyorudishwa na huduma; hakuna suluhisho linalodaiwa.'),
             ),
-            const SizedBox(height: 10),
+            const Padding(padding: EdgeInsets.only(top: 10)),
             DropdownButtonFormField<String>(
               isExpanded: true,
+              itemHeight: null,
               initialValue: _category,
               decoration:
                   InputDecoration(labelText: L.tr('Muktadha wa ripoti')),
@@ -269,9 +275,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   ? null
                   : (value) => setState(() => _category = value ?? _category),
             ),
-            const SizedBox(height: 10),
+            const Padding(padding: EdgeInsets.only(top: 10)),
             DropdownButtonFormField<String>(
               isExpanded: true,
+              itemHeight: null,
               initialValue: _incidentConsultationId ?? '',
               decoration: InputDecoration(
                 labelText: L.tr('Ombi linalohusiana (hiari)'),
@@ -289,7 +296,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   ? null
                   : (value) => setState(() => _incidentConsultationId = value),
             ),
-            const SizedBox(height: 10),
+            const Padding(padding: EdgeInsets.only(top: 10)),
             TextField(
               controller: _incidentDescription,
               minLines: 3,
@@ -306,7 +313,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   ? null
                   : (value) => setState(() => _anonymous = value ?? false),
             ),
-            FilledButton.icon(
+            AccountButton.icon(
               onPressed: _busy || _incidentDescription.text.trim().isEmpty
                   ? null
                   : _submitIncident,
@@ -314,8 +321,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               label: Text(L.tr('Hifadhi ripoti')),
             ),
             if (_incident != null) ...[
-              const SizedBox(height: 12),
-              Panel(
+              const Padding(padding: EdgeInsets.only(top: 12)),
+              AccountPanel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
