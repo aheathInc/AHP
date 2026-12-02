@@ -17,6 +17,7 @@ class _EmergencyLocationPickerState extends State<EmergencyLocationPicker> {
   LatLng? _selected;
   @override
   Widget build(BuildContext context) => AccountScaffold(
+        paletteAware: true,
         appBar: AppBar(title: Text(L.tr('Chagua eneo la tukio'))),
         body: Column(children: [
           Padding(
