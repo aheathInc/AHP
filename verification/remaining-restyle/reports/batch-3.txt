@@ -28,4 +28,4 @@ Validation: all 17 patient_ai tests passed, including fixed-route actions,
 retry/error and emergency requiring a tap. Synthetic Education screenshot test
 passed at 390x844. No physical-device map/GPS/keyboard/settings matrix claimed.
 Analyzer rerun after fixing a presentation constructor mismatch; see final run.
-No production deployment. Draft depends on batches 1/2 and unpublished shared kit.
+No production deployment. Draft depends on batches 1/2; the required shared kit is included in batch 1. Assistant scrolling honors the existing reduced-motion preference.
