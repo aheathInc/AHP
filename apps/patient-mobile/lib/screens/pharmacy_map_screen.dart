@@ -1,3 +1,4 @@
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -83,9 +84,7 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
                   TextButton(
                       onPressed: () => Navigator.pop(c, false),
                       child: Text(L.tr('Ghairi'))),
-                  FilledButton(
-                      style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 52)),
+                  AccountButton(
                       onPressed: () => Navigator.pop(c, true),
                       child: Text(L.tr('Endelea')))
                 ]));
@@ -136,7 +135,9 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
     final p = _pharmacy(row);
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: AccountPanel(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(p['name'], style: Theme.of(context).textTheme.titleMedium),
           if (p['distance_km'] != null)
             Text(L.tr("{0} km kutoka eneo ulilochagua",
@@ -167,8 +168,7 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
                 },
                 icon: const Icon(Icons.call_outlined),
                 label: Text(p['contact_phone'])),
-          const Divider()
-        ]));
+        ])));
   }
 
   @override
@@ -224,7 +224,7 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
                     Uri.parse('https://www.openstreetmap.org/copyright')))
           ])
         ]);
-    return Scaffold(
+    return AccountScaffold(
         appBar: AppBar(title: Text(L.tr('Pharmacy karibu nami')), actions: [
           IconButton(
               onPressed: () => setState(() => _fullscreen = !_fullscreen),
@@ -268,7 +268,12 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
                     style:
                         TextStyle(color: Theme.of(context).colorScheme.error))),
           if (_busy) const LinearProgressIndicator(),
-          Expanded(flex: _fullscreen ? 1 : 4, child: map),
+          Expanded(
+              flex: _fullscreen ? 1 : 4,
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24), child: map))),
           if (!_fullscreen)
             Expanded(
                 flex: 3,
@@ -279,7 +284,8 @@ class _PharmacyMapScreenState extends State<PharmacyMapScreen> {
                         children: [
                           if (_rows.isEmpty && !_busy)
                             Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 24),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 24),
                                 child: Text(L.tr(
                                     'Hakuna pharmacy yenye taarifa zinazolingana na utafutaji huu. Jaribu eneo au dawa nyingine.'))),
                           for (final row in _rows) _details(row)

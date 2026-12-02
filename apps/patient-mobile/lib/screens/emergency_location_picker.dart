@@ -1,3 +1,4 @@
+import '../features/remaining/remaining_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -15,7 +16,7 @@ class EmergencyLocationPicker extends StatefulWidget {
 class _EmergencyLocationPickerState extends State<EmergencyLocationPicker> {
   LatLng? _selected;
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AccountScaffold(
         appBar: AppBar(title: Text(L.tr('Chagua eneo la tukio'))),
         body: Column(children: [
           Padding(
@@ -51,7 +52,7 @@ class _EmergencyLocationPickerState extends State<EmergencyLocationPicker> {
               top: false,
               child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: FilledButton(
+                  child: AccountButton(
                       onPressed: _selected == null
                           ? null
                           : () => Navigator.pop(context, {

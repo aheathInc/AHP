@@ -1,0 +1,31 @@
+Batch 3 review checkpoint
+Reused AccountScaffold, panels, fields, notices, buttons, empty/loading states.
+No API/routing/provider changes, no new strings, no packages.
+
+Baseline: PharmacyMap uses existing Api.get searches, GPS consent and platform
+permission flows; medicine availability and last_reported_at remain unchanged.
+LocationPicker returns selected lat/lng via Navigator.pop; it sends no request.
+Education loads article/topic lists and an article by slug/language; emergency
+entry and selectable sources remain. Assistant retains PatientAiClient,
+request-key retry and compile-time navigation allowlist, memory-only messages.
+
+10. Partial: glass search/results, rounded unchanged map, scoped top bar.
+    Existing fullscreen action retained instead of inventing a new map/list
+    mode. Existing freshness wording retained; reservation disclaimer absent
+    and needs localized product copy. No new stock promise or permission flow.
+11. Partial: top bar and navy confirmation use the kit; underlying map/pin and
+    return callback unchanged. No existing GPS button/address/coordinate text
+    invented. Floating coordinate card and explicit no-send copy need review.
+12. Kit applied: list cards, warning notice, disclaimer, max-width 640 reading
+    layout, 16/1.6 article body, existing metadata and emergency action.
+13. Kit applied: .78-width directional bubbles, dark-compatible surfaces,
+    static loading dots, error/retry notice, visible existing 4000-character
+    counter and 52dp send hit target. Existing LOCAL/STUB notice retained; no
+    implication that this task enabled a live AI provider. Existing four-line
+    input limit preserved, rather than silently changing it to five.
+
+Validation: all 17 patient_ai tests passed, including fixed-route actions,
+retry/error and emergency requiring a tap. Synthetic Education screenshot test
+passed at 390x844. No physical-device map/GPS/keyboard/settings matrix claimed.
+Analyzer rerun after fixing a presentation constructor mismatch; see final run.
+No production deployment. Draft depends on batches 1/2 and unpublished shared kit.

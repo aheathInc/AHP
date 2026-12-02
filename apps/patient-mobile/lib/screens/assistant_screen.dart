@@ -1,10 +1,9 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../core/patient_ai.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 import 'appointments_screen.dart';
 import 'diagnostics_screen.dart';
 import 'education_screen.dart';
@@ -187,16 +186,16 @@ class _AssistantScreenState extends State<AssistantScreen> {
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
       appBar: AppBar(title: Text(L.tr('Msaidizi wa AI / Uliza A-Health'))),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Notice(
+            child: AccountNotice(
               L.tr(
                   'AI PROVIDER — LOCAL/STUB. Huu ni mwongoza huduma wa majaribio, si daktari. Hatoi utambuzi, tafsiri ya vipimo au maagizo ya dawa.'),
-              tone: NoticeTone.attention,
+              warning: true,
             ),
           ),
           Expanded(
@@ -221,14 +220,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Row(
                             children: [
-                              const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child:
-                                    const CircularProgressIndicator(strokeWidth: 2),
-                              ),
+                              const Icon(Icons.more_horiz, size: 24),
                               const SizedBox(width: 10),
-                              Text(L.tr('Msaidizi anaandaa jibu...')),
+                              Expanded(
+                                  child:
+                                      Text(L.tr('Msaidizi anaandaa jibu...'))),
                             ],
                           ),
                         );
@@ -240,18 +236,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
           if (_error != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      L.tr(_error!),
-                      style: TextStyle(color: AppPalette.of(context).clay),
-                    ),
-                  ),
-                  TextButton(
-                      onPressed: _retry, child: Text(L.tr('Jaribu tena'))),
-                ],
-              ),
+              child: AccountNotice(L.tr(_error!),
+                  danger: true,
+                  action: _retry,
+                  actionLabel: L.tr('Jaribu tena')),
             ),
           SafeArea(
             top: false,
@@ -269,14 +257,14 @@ class _AssistantScreenState extends State<AssistantScreen> {
                       maxLength: 4000,
                       decoration: InputDecoration(
                         labelText: L.tr('Andika swali au huduma unayotafuta'),
-                        counterText: '',
-                        border: const OutlineInputBorder(),
                       ),
                       onSubmitted: (_) => _send(),
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
+                    style:
+                        IconButton.styleFrom(minimumSize: const Size(52, 52)),
                     tooltip: L.tr('Tuma swali'),
                     onPressed: _sending ? null : _send,
                     icon: const Icon(Icons.send_outlined),
@@ -291,20 +279,26 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 
   Widget _messageCard(_ConversationMessage message) {
-    final background =
-        message.isPatient ? AppPalette.of(context).petrol : Colors.white;
+    final background = message.isPatient
+        ? (accountPlain(context) ? AppPalette.of(context).petrol : HT.ink)
+        : AppPalette.of(context).surface;
     final foreground =
         message.isPatient ? Colors.white : AppPalette.of(context).ink;
     return Align(
       alignment:
           message.isPatient ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 560),
+        constraints:
+            BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .78),
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(20),
+              topRight: const Radius.circular(20),
+              bottomLeft: Radius.circular(message.isPatient ? 20 : 6),
+              bottomRight: Radius.circular(message.isPatient ? 6 : 20)),
           border: message.isPatient
               ? null
               : Border.all(color: AppPalette.of(context).line),
@@ -316,20 +310,20 @@ class _AssistantScreenState extends State<AssistantScreen> {
               message.isPatient
                   ? L.tr('Wewe')
                   : L.tr('Msaidizi wa AI (LOCAL/STUB)'),
-              style: TextStyle(fontWeight: FontWeight.w700, color: foreground),
+              style: TextStyle(fontWeight: FontWeight.w500, color: foreground),
             ),
-            const SizedBox(height: 6),
+            const Padding(padding: EdgeInsets.only(top: 6)),
             Text(message.body, style: TextStyle(color: foreground)),
             if (message.escalated) ...[
-              const SizedBox(height: 10),
+              const Padding(padding: EdgeInsets.only(top: 10)),
               Text(
                 L.tr(
                     'Ikiwa uko kwenye hatari ya haraka, tafuta huduma ya dharura. SOS haitatumwa hadi uchague hatua hiyo kwenye ukurasa unaofuata.'),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ],
             if (message.action != null) ...[
-              const SizedBox(height: 10),
+              const Padding(padding: EdgeInsets.only(top: 10)),
               OutlinedButton.icon(
                 key: ValueKey(
                   'assistant-action-${patientAiActionCode(message.action!)}',
@@ -354,7 +348,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
               ),
             ],
             if (message.unsupportedAction) ...[
-              const SizedBox(height: 8),
+              const Padding(padding: EdgeInsets.only(top: 8)),
               Text(
                 L.tr(
                     'Hatua hii haijaungwa mkono. Hakuna ukurasa uliofunguliwa.'),
