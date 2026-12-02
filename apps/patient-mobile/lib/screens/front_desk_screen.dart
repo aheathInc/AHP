@@ -1,4 +1,5 @@
-import '../widgets/patient_ui.dart';
+import '../features/account/settings_options.dart';
+import '../features/remaining/remaining_kit.dart';
 import '../core/l10n.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -6,7 +7,6 @@ import '../core/front_desk.dart';
 import '../core/api.dart' show ApiException;
 import '../core/session.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 import 'consultation_detail_screen.dart';
 import 'emergency_screen.dart';
 
@@ -343,7 +343,7 @@ class _FrontDeskScreenState extends State<FrontDeskScreen>
                 TextButton(
                     onPressed: () => Navigator.pop(context, false),
                     child: Text(L.tr('Rudi'))),
-                FilledButton(
+                AccountButton(
                     onPressed: () => Navigator.pop(context, true),
                     child: Text(L.tr('Thibitisha')))
               ],
@@ -400,7 +400,7 @@ class _FrontDeskScreenState extends State<FrontDeskScreen>
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     final locked = _busy || _pendingRequest != null;
-    return PatientScaffold(
+    return AccountScaffold(
         appBar: AppBar(title: Text(L.tr('Huduma hospitalini'))),
         body: _sessionChanged
             ? Center(
@@ -410,235 +410,267 @@ class _FrontDeskScreenState extends State<FrontDeskScreen>
                         'Kikao kimebadilika. Rudi Home na ufungue huduma hii tena.'))))
             : RefreshIndicator(
                 onRefresh: _refresh,
-                child: ListView(padding: const EdgeInsets.all(16), children: [
-                  Notice(L.tr(
-                      'Hii ni foleni ya wagonjwa waliosajiliwa AHP pekee. Sio foleni nzima ya hospitali. Usitumie foleni hii kusubiri msaada wa dharura.')),
-                  const SizedBox(height: 12),
-                  SegmentedButton<bool>(
-                      segments: [
-                        ButtonSegment(
-                            value: false, label: Text(L.tr('Ziara mpya'))),
-                        ButtonSegment(
-                            value: true, label: Text(L.tr('Ziara zangu')))
-                      ],
-                      selected: {
-                        _showVisits
-                      },
-                      onSelectionChanged: _busy
-                          ? null
-                          : (values) {
-                              setState(() => _showVisits = values.first);
-                              if (values.first) {
-                                _refresh();
-                                _startPolling();
-                              }
-                            }),
-                  const SizedBox(height: 16),
-                  if (_busy) const LinearProgressIndicator(),
-                  if (_error != null) ...[
-                    Notice(_error!),
-                    if (!_showVisits && _facilities.isEmpty)
-                      TextButton(
-                          onPressed: _busy ? null : _initialise,
-                          child: Text(L.tr('Pakia huduma tena')))
-                  ],
-                  if (_notice != null)
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text(_notice!,
-                            style: TextStyle(
-                                color: AppPalette.of(context).inkSoft))),
-                  if (!_showVisits) ...[
-                    if (_facilities.isEmpty && !_busy && _error == null)
-                      Empty(L.tr(
-                          'Hakuna kituo chenye digital front desk iliyowashwa. Wasiliana na hospitali yako.')),
-                    DropdownButtonFormField<String>(
-                        value: _facilityId,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                            labelText: L.tr('Hospitali / kituo')),
-                        items: _facilities
-                            .map((f) => DropdownMenuItem(
-                                value: f['id'] as String,
-                                child: Text(f['name'] as String)))
-                            .toList(),
-                        onChanged: locked ? null : _chooseFacility),
-                    const SizedBox(height: 16),
-                    TextField(
-                        controller: _purpose,
-                        enabled: !locked,
-                        maxLength: 2000,
-                        minLines: 2,
-                        maxLines: 4,
-                        decoration: InputDecoration(
-                            labelText: L.tr('Unahitaji huduma gani?'),
-                            helperText: L.tr(
-                                'Mfano: huduma ya meno. Hii si diagnosis.'))),
-                    TextButton.icon(
-                        onPressed:
-                            locked || _facilityId == null ? null : _suggest,
-                        icon: const Icon(Icons.assistant_direction_outlined),
-                        label: Text(L.tr('Tafuta idara kwa maelezo yangu'))),
-                    if (_suggestions.isNotEmpty)
-                      Wrap(
-                          spacing: 8,
-                          children: _suggestions
-                              .map((s) => ActionChip(
-                                  label: Text(s['department_name'] as String),
-                                  onPressed: locked
-                                      ? null
-                                      : () => _chooseDepartment(
-                                          s['department_id'] as String)))
-                              .toList()),
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                        value: _departmentId,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                            labelText: L.tr('Idara unayochagua')),
-                        items: _departments
-                            .map((d) => DropdownMenuItem(
-                                value: d['id'] as String,
-                                child: Text(d['name'] as String)))
-                            .toList(),
-                        onChanged: locked || _facilityId == null
-                            ? null
-                            : _chooseDepartment),
-                    if (_board != null) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                          L.tr(
-                              "Foleni ya idara (AHP): {0} · muda wa kusubiri haujakadiriwa",
-                              [
-                                _board!['department_pool_waiting']
-                              ]),
-                          style:
-                              TextStyle(color: AppPalette.of(context).inkSoft)),
-                      DropdownButtonFormField<String>(
-                          value: _clinicianId ?? '',
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                              labelText: L.tr('Daktari (hiari)')),
-                          items: [
-                            DropdownMenuItem(
-                                value: '',
-                                child: Text(L.tr(
-                                    'Daktari yeyote wa idara aliyeidhinishwa'))),
-                            ...((_board!['providers'] as List?) ?? [])
-                                .map((raw) {
-                              final p = deskRecord(raw);
-                              return DropdownMenuItem(
-                                  value: p['id'] as String,
-                                  enabled: p['receiving_new_patients'] == true,
-                                  child: Text(
-                                      '${p['full_name'] ?? L.tr('Clinician')}${p['receiving_new_patients'] == true ? '' : L.tr(' — hapokei sasa')}',
-                                      overflow: TextOverflow.ellipsis));
-                            })
+                child: ListView(
+                    padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+                    children: [
+                      AccountNotice(L.tr(
+                          'Hii ni foleni ya wagonjwa waliosajiliwa AHP pekee. Sio foleni nzima ya hospitali. Usitumie foleni hii kusubiri msaada wa dharura.')),
+                      const Padding(padding: EdgeInsets.only(top: 12)),
+                      SegmentedButton<bool>(
+                          segments: [
+                            ButtonSegment(
+                                value: false, label: Text(L.tr('Ziara mpya'))),
+                            ButtonSegment(
+                                value: true, label: Text(L.tr('Ziara zangu')))
                           ],
-                          onChanged: locked
+                          selected: {
+                            _showVisits
+                          },
+                          onSelectionChanged: _busy
                               ? null
-                              : (id) => setState(
-                                  () => _clinicianId = id == '' ? null : id)),
-                      ...((_board!['providers'] as List?) ?? []).map((raw) {
-                        final p = deskRecord(raw);
-                        return Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                                L.tr(
-                                    "{0}: {1} consultation zinazoendelea · {2} wanaomsubiri (AHP).",
-                                    [
-                                      p['full_name'] ?? 'Clinician',
-                                      p['active_ahp_consultations'],
-                                      p['waiting_for_this_clinician']
-                                    ]),
-                                style: Theme.of(context).textTheme.bodySmall));
-                      }),
-                    ],
-                    const SizedBox(height: 16),
-                    CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _urgent,
-                        onChanged: locked
-                            ? null
-                            : (v) => setState(() => _urgent = v ?? false),
-                        title:
-                            Text(L.tr('Nahitaji msaada wa haraka / dharura'))),
-                    if (_urgent) ...[
-                      Notice(L.tr(
-                          'Omba msaada wa wahudumu wa hospitali sasa; usisubiri namba ya foleni. Hii haitumi ombi la dharura lenyewe.')),
-                      TextButton(
-                          onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => const EmergencyScreen())),
-                          child: Text(L.tr('Fungua huduma ya Dharura')))
-                    ],
-                    CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: _share,
-                        onChanged: locked
-                            ? null
-                            : (v) => setState(() => _share = v ?? false),
-                        title: Text(L.tr(
-                            'Naridhia idara hii kuona ombi langu la huduma')),
-                        subtitle: Text(L.tr(
-                            'Ruhusa hii si ruhusa ya kufungua historia yako yote ya matibabu.'))),
-                    FilledButton(
-                        onPressed:
-                            _busy || _urgent || !_share || _departmentId == null
+                              : (values) {
+                                  setState(() => _showVisits = values.first);
+                                  if (values.first) {
+                                    _refresh();
+                                    _startPolling();
+                                  }
+                                }),
+                      const Padding(padding: EdgeInsets.only(top: 16)),
+                      if (_busy) const LinearProgressIndicator(),
+                      if (_error != null) ...[
+                        AccountNotice(_error!),
+                        if (!_showVisits && _facilities.isEmpty)
+                          TextButton(
+                              onPressed: _busy ? null : _initialise,
+                              child: Text(L.tr('Pakia huduma tena')))
+                      ],
+                      if (_notice != null)
+                        Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Text(_notice!,
+                                style: TextStyle(
+                                    color: AppPalette.of(context).inkSoft))),
+                      if (!_showVisits) ...[
+                        if (_facilities.isEmpty && !_busy && _error == null)
+                          AccountEmpty(L.tr(
+                              'Hakuna kituo chenye digital front desk iliyowashwa. Wasiliana na hospitali yako.')),
+                        NumberedSection(1, L.tr('Hospitali / kituo')),
+                        DropdownButtonFormField<String>(
+                            value: _facilityId,
+                            isExpanded: true,
+                            itemHeight: null,
+                            decoration: InputDecoration(
+                                labelText: L.tr('Hospitali / kituo')),
+                            items: _facilities
+                                .map((f) => DropdownMenuItem(
+                                    value: f['id'] as String,
+                                    child: Text(f['name'] as String)))
+                                .toList(),
+                            onChanged: locked ? null : _chooseFacility),
+                        const Padding(padding: EdgeInsets.only(top: 16)),
+                        NumberedSection(2, L.tr('Unahitaji huduma gani?')),
+                        TextField(
+                            controller: _purpose,
+                            enabled: !locked,
+                            maxLength: 2000,
+                            minLines: 2,
+                            maxLines: 4,
+                            decoration: InputDecoration(
+                                labelText: L.tr('Unahitaji huduma gani?'),
+                                helperText: L.tr(
+                                    'Mfano: huduma ya meno. Hii si diagnosis.'))),
+                        TextButton.icon(
+                            onPressed:
+                                locked || _facilityId == null ? null : _suggest,
+                            icon:
+                                const Icon(Icons.assistant_direction_outlined),
+                            label:
+                                Text(L.tr('Tafuta idara kwa maelezo yangu'))),
+                        if (_suggestions.isNotEmpty)
+                          Wrap(
+                              spacing: 8,
+                              children: _suggestions
+                                  .map((s) => ActionChip(
+                                      label:
+                                          Text(s['department_name'] as String),
+                                      onPressed: locked
+                                          ? null
+                                          : () => _chooseDepartment(
+                                              s['department_id'] as String)))
+                                  .toList()),
+                        const Padding(padding: EdgeInsets.only(top: 16)),
+                        NumberedSection(3, L.tr('Idara unayochagua')),
+                        DropdownButtonFormField<String>(
+                            value: _departmentId,
+                            isExpanded: true,
+                            itemHeight: null,
+                            decoration: InputDecoration(
+                                labelText: L.tr('Idara unayochagua')),
+                            items: _departments
+                                .map((d) => DropdownMenuItem(
+                                    value: d['id'] as String,
+                                    child: Text(d['name'] as String)))
+                                .toList(),
+                            onChanged: locked || _facilityId == null
+                                ? null
+                                : _chooseDepartment),
+                        if (_board != null) ...[
+                          const Padding(padding: EdgeInsets.only(top: 16)),
+                          Text(
+                              L.tr(
+                                  "Foleni ya idara (AHP): {0} · muda wa kusubiri haujakadiriwa",
+                                  [
+                                    _board!['department_pool_waiting']
+                                  ]),
+                              style: TextStyle(
+                                  color: AppPalette.of(context).inkSoft)),
+                          DropdownButtonFormField<String>(
+                              value: _clinicianId ?? '',
+                              isExpanded: true,
+                              itemHeight: null,
+                              decoration: InputDecoration(
+                                  labelText: L.tr('Daktari (hiari)')),
+                              items: [
+                                DropdownMenuItem(
+                                    value: '',
+                                    child: Text(L.tr(
+                                        'Daktari yeyote wa idara aliyeidhinishwa'))),
+                                ...((_board!['providers'] as List?) ?? [])
+                                    .map((raw) {
+                                  final p = deskRecord(raw);
+                                  return DropdownMenuItem(
+                                      value: p['id'] as String,
+                                      enabled:
+                                          p['receiving_new_patients'] == true,
+                                      child: Text(
+                                          '${p['full_name'] ?? L.tr('Clinician')}${p['receiving_new_patients'] == true ? '' : L.tr(' — hapokei sasa')}'));
+                                })
+                              ],
+                              onChanged: locked
+                                  ? null
+                                  : (id) => setState(() =>
+                                      _clinicianId = id == '' ? null : id)),
+                          ...((_board!['providers'] as List?) ?? []).map((raw) {
+                            final p = deskRecord(raw);
+                            return Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                    L.tr(
+                                        "{0}: {1} consultation zinazoendelea · {2} wanaomsubiri (AHP).",
+                                        [
+                                          p['full_name'] ?? 'Clinician',
+                                          p['active_ahp_consultations'],
+                                          p['waiting_for_this_clinician']
+                                        ]),
+                                    style:
+                                        Theme.of(context).textTheme.bodySmall));
+                          }),
+                        ],
+                        const Padding(padding: EdgeInsets.only(top: 16)),
+                        SettingsSwitchRow(
+                            title: L.tr('Nahitaji msaada wa haraka / dharura'),
+                            description: L.tr(
+                                'Omba msaada wa wahudumu wa hospitali sasa; usisubiri namba ya foleni. Hii haitumi ombi la dharura lenyewe.'),
+                            value: _urgent,
+                            onChanged: locked
+                                ? null
+                                : (value) => setState(() => _urgent = value)),
+                        if (_urgent) ...[
+                          AccountNotice(L.tr(
+                              'Omba msaada wa wahudumu wa hospitali sasa; usisubiri namba ya foleni. Hii haitumi ombi la dharura lenyewe.')),
+                          TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (_) => const EmergencyScreen())),
+                              child: Text(L.tr('Fungua huduma ya Dharura')))
+                        ],
+                        CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _share,
+                            onChanged: locked
+                                ? null
+                                : (v) => setState(() => _share = v ?? false),
+                            title: Text(L.tr(
+                                'Naridhia idara hii kuona ombi langu la huduma')),
+                            subtitle: Text(L.tr(
+                                'Ruhusa hii si ruhusa ya kufungua historia yako yote ya matibabu.'))),
+                        AccountButton(
+                            onPressed: _busy ||
+                                    _urgent ||
+                                    !_share ||
+                                    _departmentId == null
                                 ? null
                                 : _register,
-                        child: Text(_pendingRequest == null
-                            ? L.tr('Sajili ziara')
-                            : L.tr('Jaribu ombi lilelile tena'))),
-                    if (_pendingRequest != null)
-                      Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Text(L.tr(
-                              'Ombi limefungwa kwa retry salama. Angalia Ziara zangu kujua kama lilihifadhiwa. Halikuwekwa offline.'))),
-                  ] else ...[
-                    Text(L.tr(
-                        'Ziara 50 za karibuni. Chagua ziara ili kuona hali yake ya sasa.')),
-                    TextButton.icon(
-                        onPressed: _busy ? null : () => _refresh(),
-                        icon: const Icon(Icons.refresh),
-                        label: Text(L.tr('Sasisha ziara'))),
-                    if (!_busy &&
-                        _error == null &&
-                        _visits.isEmpty &&
-                        _selected == null)
-                      Empty(L.tr('Bado hakuna ziara iliyohifadhiwa.')),
-                    for (final visit in _visits)
-                      ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                              '${visit.ticket} · ${deskRecord(visit.data['facility'])['name']}'),
-                          subtitle:
-                              Text(L.tr(frontDeskStatusLabel(visit.status))),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: _busy
-                              ? null
-                              : () async {
-                                  await _refresh(visitId: visit.id);
-                                  _startPolling();
-                                }),
-                    if (_selected != null) _visitCard(_selected!),
-                    const SizedBox(height: 12),
-                    Text(L.tr(
-                        'Tunafanya refresh yenye kikomo ukiwa kwenye ukurasa huu. Unaweza kusasisha mwenyewe wakati wowote. Hii si makadirio ya muda wa hospitali.')),
-                  ],
-                ])));
+                            child: Text(_pendingRequest == null
+                                ? L.tr('Sajili ziara')
+                                : L.tr('Jaribu ombi lilelile tena'))),
+                        if (_pendingRequest != null)
+                          Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(L.tr(
+                                  'Ombi limefungwa kwa retry salama. Angalia Ziara zangu kujua kama lilihifadhiwa. Halikuwekwa offline.'))),
+                      ] else ...[
+                        Text(L.tr(
+                            'Ziara 50 za karibuni. Chagua ziara ili kuona hali yake ya sasa.')),
+                        TextButton.icon(
+                            onPressed: _busy ? null : () => _refresh(),
+                            icon: const Icon(Icons.refresh),
+                            label: Text(L.tr('Sasisha ziara'))),
+                        if (!_busy &&
+                            _error == null &&
+                            _visits.isEmpty &&
+                            _selected == null)
+                          AccountEmpty(
+                              L.tr('Bado hakuna ziara iliyohifadhiwa.')),
+                        for (final visit in _visits)
+                          ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                  '${visit.ticket} · ${deskRecord(visit.data['facility'])['name']}'),
+                              subtitle: Text(
+                                  L.tr(frontDeskStatusLabel(visit.status))),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: _busy
+                                  ? null
+                                  : () async {
+                                      await _refresh(visitId: visit.id);
+                                      _startPolling();
+                                    }),
+                        if (_selected != null) _visitCard(_selected!),
+                        const Padding(padding: EdgeInsets.only(top: 12)),
+                        Text(L.tr(
+                            'Tunafanya refresh yenye kikomo ukiwa kwenye ukurasa huu. Unaweza kusasisha mwenyewe wakati wowote. Hii si makadirio ya muda wa hospitali.')),
+                      ],
+                    ])));
   }
 
   Widget _visitCard(FrontDeskVisit visit) {
     final clearance = deskRecord(visit.data['clearance']);
-    return Card(
+    return AccountPanel(
+        padding: EdgeInsets.zero,
         child: Padding(
             padding: const EdgeInsets.all(16),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(visit.ticket, style: Theme.of(context).textTheme.titleLarge),
-              Text(L.tr(frontDeskStatusLabel(visit.status))),
-              const SizedBox(height: 12),
+              RemainingHero(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(visit.ticket,
+                        style: const TextStyle(
+                            fontSize: 44, fontWeight: FontWeight.w500)),
+                    Text(
+                        '${deskRecord(visit.data['facility'])['name']} · ${deskRecord(visit.data['department'])['name']}'),
+                  ])),
+              const Padding(padding: EdgeInsets.only(top: 16)),
+              StatusTracker(steps: [
+                (
+                  label: L.tr(frontDeskStatusLabel(visit.status)),
+                  current: true,
+                  done: false
+                )
+              ]),
+              const Padding(padding: EdgeInsets.only(top: 12)),
               Text(
                   '${deskRecord(visit.data['facility'])['name']} · ${deskRecord(visit.data['department'])['name']}'),
               Text(L.tr("Malipo: {0}",
@@ -653,22 +685,27 @@ class _FrontDeskScreenState extends State<FrontDeskScreen>
                     "Nafasi ya utawala kwenye foleni yako: {0}. Triage ya kliniki inaweza kubadili utaratibu.",
                     [visit.data['queue_position']])),
               if (clearance['clinical_review'] == 'escalated')
-                Notice(L.tr(
+                AccountNotice(L.tr(
                     'Omba msaada wa clinician sasa. Hujapangiwa foleni ya kawaida.')),
-              const SizedBox(height: 12),
+              const Padding(padding: EdgeInsets.only(top: 12)),
               if (visit.status == 'preregistered')
-                FilledButton(
+                AccountButton(
+                    navy: false,
                     onPressed: _busy ? null : () => _action(visit, 'check-in'),
                     child: Text(L.tr('Nimefika kituoni'))),
               if (visit.status == 'called')
-                Notice(L.tr(
+                AccountNotice(L.tr(
                     'Daktari amekuita. Fuata maelekezo ya idara; hili halimaanishi consultation imeanza.')),
               if (visit.consultationId != null)
-                FilledButton(
+                AccountButton(
                     onPressed: _busy ? null : () => _openConsultation(visit),
                     child: Text(L.tr('Fungua consultation / mazungumzo'))),
               if (visit.canCancel)
-                TextButton(
+                OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                        side: BorderSide(
+                            color: Theme.of(context).colorScheme.error)),
                     onPressed: _busy ? null : () => _action(visit, 'cancel'),
                     child: Text(L.tr('Ghairi ziara'))),
             ])));

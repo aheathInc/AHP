@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import 'afpe_report_screen.dart';
 import '../core/l10n.dart';
 import 'dart:async';
@@ -175,38 +175,15 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
         'upcoming': L.tr('Inakuja'),
       }[value] ??
       value;
-  Widget _message(String message, {bool problem = false}) => Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-            color: problem
-                ? const Color(0xFFFFF1EC)
-                : AppPalette.of(context).paperSunk,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-                color: problem
-                    ? AppPalette.of(context).clay
-                    : AppPalette.of(context).line)),
-        child: Semantics(
-            liveRegion: true,
-            child: Text(message,
-                style: TextStyle(
-                    color: problem
-                        ? AppPalette.of(context).clay
-                        : AppPalette.of(context).inkSoft,
-                    fontSize: 14))),
-      );
-  Widget _panel(List<Widget> children) => Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppPalette.of(context).line)),
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start, children: children),
-      );
+  Widget _message(String message, {bool problem = false}) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: AccountNotice(message, danger: problem));
+  Widget _panel(List<Widget> children) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: AccountPanel(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: children)));
   Widget _dose(Map<String, dynamic> d) {
     final state = d['state'] as String? ?? 'not_confirmed';
     final confirmedTiming =
@@ -222,17 +199,22 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
         const SizedBox(width: 10),
         Expanded(
             child: Text(d['medication_name'] as String,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 18)))
+                style:
+                    const TextStyle(fontWeight: FontWeight.w500, fontSize: 18)))
       ]),
-      const SizedBox(height: 10),
+      const Padding(padding: EdgeInsets.only(top: 10)),
       Text('${d['dosage']} · ${_when(d['scheduled_at'])}'),
-      const SizedBox(height: 6),
-      Text(_doseLabel(state),
-          key: ValueKey('dose-state-${d['id']}'),
-          style:
-              TextStyle(color: AppPalette.of(context).inkSoft, fontSize: 14)),
+      const Padding(padding: EdgeInsets.only(top: 6)),
+      AccountStatus(
+          state == 'taken'
+              ? 'completed'
+              : state == 'patient_reported_delayed'
+                  ? 'pending'
+                  : state,
+          label: _doseLabel(state),
+          key: ValueKey('dose-state-${d['id']}')),
       if (!confirmedTiming) ...[
-        const SizedBox(height: 8),
+        const Padding(padding: EdgeInsets.only(top: 8)),
         Text(
             L.tr(
                 'Daktari bado hajathibitisha muda wa kikumbusho. Fuata maagizo yako; usibadili matumizi kutokana na saa iliyoonyeshwa.'),
@@ -240,7 +222,7 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
                 TextStyle(fontSize: 13, color: AppPalette.of(context).inkSoft))
       ],
       if (canReport) ...[
-        const SizedBox(height: 14),
+        const Padding(padding: EdgeInsets.only(top: 14)),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final choice in [
             ('taken', L.tr('Nimetumia')),
@@ -266,8 +248,8 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
         if (_doses.isEmpty)
           _panel([
             Text(L.tr('Hakuna dozi kwenye kipindi hiki.'),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
+                style: const TextStyle(fontWeight: FontWeight.w500)),
+            const Padding(padding: EdgeInsets.only(top: 6)),
             Text(L.tr(
                 'Ratiba huonekana baada ya daktari kuthibitisha muda wa dawa kwenye prescription yako.'))
           ]),
@@ -277,16 +259,17 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
               onPressed: _loading || _busy ? null : () => _load(more: true),
               child: Text(L.tr('Onyesha zaidi'))),
         if (data.plans.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const Padding(padding: EdgeInsets.only(top: 12)),
           Text(L.tr('Ratiba zilizowekwa na daktari'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 12),
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+          const Padding(padding: EdgeInsets.only(top: 12)),
           ...data.plans.map((item) {
             final plan = item['plan'] == null ? null : careObject(item['plan']);
             return _panel([
               Text(item['medication_name']?.toString() ?? '',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
+                  style: const TextStyle(fontWeight: FontWeight.w500)),
+              const Padding(padding: EdgeInsets.only(top: 6)),
               Text(plan == null
                   ? L.tr('Muda wa kikumbusho haujawekwa.')
                   : '${(plan['times'] as List).join(' · ')}  (${plan['timezone']})'),
@@ -304,7 +287,7 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
         if (data.cycles.isEmpty)
           _panel([
             Text(L.tr('Hakuna mpango wa ufuatiliaji unaoendelea.')),
-            const SizedBox(height: 8),
+            const Padding(padding: EdgeInsets.only(top: 8)),
             Text(L.tr(
                 'Daktari akipanga ufuatiliaji baada ya consultation, utaonekana hapa.'))
           ]),
@@ -316,17 +299,18 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
                   icon: const Icon(Icons.insights),
                   label: Text(L.tr('Mwenendo wa afya yangu'))),
               Text(L.tr('Mpango wa ufuatiliaji'),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w500)),
+              const Padding(padding: EdgeInsets.only(top: 6)),
               Text(L.tr("Mwisho wa kipindi: {0}", [_when(cycle['end_date'])])),
               if (cycle['review_due'] == true) ...[
-                const SizedBox(height: 8),
+                const Padding(padding: EdgeInsets.only(top: 8)),
                 Text(
                     L.tr(
                         'Kipindi kimeisha; ukaguzi wa daktari unasubiri. Hii haimaanishi umepona.'),
                     style: TextStyle(color: AppPalette.of(context).inkSoft))
               ],
-              const SizedBox(height: 12),
+              const Padding(padding: EdgeInsets.only(top: 12)),
               OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => ThreadScreen(
@@ -348,7 +332,8 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
                       children: [
                         Text(
                             '${contact['channel'] == 'phone' ? L.tr('Mawasiliano ya simu') : L.tr('Mazungumzo kwenye app')} · ${_when(contact['scheduled_at'])}',
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w500)),
                         Text(contact['purpose'] as String),
                         Text(L.tr("Hali: {0}", [contact['status']]),
                             style: TextStyle(
@@ -362,8 +347,9 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
   List<Widget> _reminders(CareOverview data) => [
         _panel([
           Text(L.tr('Vikumbusho vya ujumbe mfupi'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
+              style:
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+          const Padding(padding: EdgeInsets.only(top: 8)),
           Text(L.tr(
               'Kwa hiari yako, ruhusu ujumbe wa jumla kwenye namba ya akaunti/guardian. Hautajumuisha jina la dawa. Inahitaji SMS provider aliyesanidiwa.')),
           SwitchListTile(
@@ -388,8 +374,8 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
                   r['adherence_log_id'] != null
                       ? L.tr('Kikumbusho cha mpango wa dawa')
                       : L.tr('Kikumbusho cha check-in'),
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
+                  style: const TextStyle(fontWeight: FontWeight.w500)),
+              const Padding(padding: EdgeInsets.only(top: 6)),
               Text(_when(r['due_at'])),
               Text(L.tr("Delivery: {0}", [r['delivery']]),
                   style: TextStyle(
@@ -414,7 +400,7 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
     final data = _data;
-    return PatientScaffold(
+    return AccountScaffold(
       appBar: AppBar(title: Text(L.tr('Ufuatiliaji wangu')), actions: [
         IconButton(
             tooltip: L.tr('Sasisha'),
@@ -434,81 +420,89 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
                       padding: const EdgeInsets.all(20),
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
-                        Container(
-                            padding: const EdgeInsets.all(22),
-                            margin: const EdgeInsets.only(bottom: 20),
-                            decoration: BoxDecoration(
-                                color: AppPalette.of(context).petrol,
-                                borderRadius: BorderRadius.circular(24)),
+                        RemainingHero(
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                      L.tr('TUKO PAMOJA, HATA BAADA YA HUDUMA'),
-                                      style: const TextStyle(
-                                          color: const Color(0xFFD5E9DF),
-                                          fontSize: 11,
-                                          letterSpacing: 1.2)),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                      L.tr(
-                                          'Hatua ndogo.\nUfuatiliaji wa karibu.'),
-                                      style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 27,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.15)),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                      L.tr(
-                                          'Ratiba, majibu yako na mawasiliano ya daktari — sehemu moja.'),
-                                      style: const TextStyle(
-                                          color: const Color(0xFFE4F0E8),
-                                          fontSize: 14)),
-                                ])),
+                              Text(L.tr('TUKO PAMOJA, HATA BAADA YA HUDUMA'),
+                                  style: const TextStyle(
+                                      fontSize: 12, letterSpacing: 1.2)),
+                              const Padding(padding: EdgeInsets.only(top: 10)),
+                              Text(L.tr('Hatua ndogo.\nUfuatiliaji wa karibu.'),
+                                  style: const TextStyle(
+                                      fontSize: 27,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.15)),
+                              const Padding(padding: EdgeInsets.only(top: 10)),
+                              Text(
+                                  L.tr(
+                                      'Ratiba, majibu yako na mawasiliano ya daktari — sehemu moja.'),
+                                  style: const TextStyle(fontSize: 14)),
+                            ])),
                         if (_loading)
                           const Padding(
                               padding: EdgeInsets.all(20),
-                              child:
-                                  Center(child: CircularProgressIndicator())),
+                              child: AccountLoading()),
                         if (_error != null) _message(_error!, problem: true),
                         if (_notice != null) _message(_notice!),
                         if (data != null && !_loading) ...[
                           if (data.profiles.length > 1)
-                            DropdownButtonFormField<String>(
-                                value: _profile,
-                                decoration:
-                                    InputDecoration(labelText: L.tr('Mgonjwa')),
-                                items: data.profiles
-                                    .map((p) => DropdownMenuItem(
-                                        value: p['id'] as String,
-                                        child: Text(p['full_name'] as String)))
-                                    .toList(),
-                                onChanged: _busy
-                                    ? null
-                                    : (id) {
-                                        _generation++;
-                                        setState(() {
-                                          _profile = id;
-                                          _data = null;
-                                          _doses = [];
-                                        });
-                                        _load();
-                                      }),
-                          const SizedBox(height: 14),
-                          Wrap(spacing: 8, children: [
-                            for (final tab in [
-                              (0, L.tr('Dawa')),
-                              (1, 'Follow-up'),
-                              (2, L.tr('Vikumbusho'))
-                            ])
-                              ChoiceChip(
-                                  label: Text(tab.$2),
-                                  selected: _tab == tab.$1,
-                                  onSelected: (_) =>
-                                      setState(() => _tab = tab.$1))
-                          ]),
-                          const SizedBox(height: 20),
+                            SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(children: [
+                                  for (final p in data.profiles)
+                                    Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8),
+                                        child: Semantics(
+                                            selected: _profile == p['id'],
+                                            button: true,
+                                            child: ChoiceChip(
+                                                materialTapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .padded,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 12,
+                                                        vertical: 12),
+                                                avatar: CircleAvatar(
+                                                    child: Text((p['full_name']
+                                                                as String)
+                                                            .trim()
+                                                            .isEmpty
+                                                        ? ''
+                                                        : (p['full_name']
+                                                                as String)
+                                                            .trim()
+                                                            .characters
+                                                            .first)),
+                                                label: Text(
+                                                    p['full_name'] as String),
+                                                selected: _profile == p['id'],
+                                                onSelected: _busy
+                                                    ? null
+                                                    : (_) {
+                                                        _generation++;
+                                                        setState(() {
+                                                          _profile =
+                                                              p['id'] as String;
+                                                          _data = null;
+                                                          _doses = [];
+                                                        });
+                                                        _load();
+                                                      })))
+                                ])),
+                          const Padding(padding: EdgeInsets.only(top: 14)),
+                          RemainingTabs<int>(
+                              options: [
+                                (0, L.tr('Dawa')),
+                                (1, 'Follow-up'),
+                                (2, L.tr('Vikumbusho'))
+                              ],
+                              value: _tab,
+                              onChanged: (value) =>
+                                  setState(() => _tab = value)),
+                          const Padding(padding: EdgeInsets.only(top: 20)),
                           ...(_tab == 0
                               ? _medications(data)
                               : _tab == 1
@@ -524,8 +518,7 @@ class _CareContinuityScreenState extends State<CareContinuityScreen>
                         if (_busy)
                           const Padding(
                               padding: EdgeInsets.all(16),
-                              child:
-                                  Center(child: CircularProgressIndicator())),
+                              child: AccountLoading()),
                       ]))),
     );
   }

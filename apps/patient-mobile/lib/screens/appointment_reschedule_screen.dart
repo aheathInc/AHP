@@ -1,5 +1,5 @@
+import '../features/remaining/remaining_kit.dart';
 import '../core/theme.dart';
-import '../widgets/patient_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../core/api.dart';
@@ -7,7 +7,6 @@ import '../core/l10n.dart';
 import '../core/patient_care.dart';
 import '../core/phone.dart';
 import '../core/session.dart';
-import '../widgets/common.dart';
 
 class AppointmentRescheduleScreen extends StatefulWidget {
   const AppointmentRescheduleScreen(
@@ -26,6 +25,12 @@ class _AppointmentRescheduleScreenState
   Map<String, dynamic>? _appointment, _selected;
   List<Map<String, dynamic>> _slots = [];
   String? _next, _error, _key, _clinicianName;
+  String? _visibleDay;
+  String _day(Map<String, dynamic> slot) => DateFormat('yyyy-MM-dd')
+      .format(DateTime.parse(slot['starts_at'] as String).toLocal());
+  List<String> get _days => _slots.map(_day).toSet().toList();
+  String? get _dayShown =>
+      _days.contains(_visibleDay) ? _visibleDay : _days.firstOrNull;
   bool _loading = true, _busy = false, _confirming = false;
   int _generation = 0;
   bool get _sameOwner => _identity == Session.identityChanges.value;
@@ -177,10 +182,10 @@ class _AppointmentRescheduleScreenState
                   children: [
                     Text(L.tr('Muda wa sasa: {0}',
                         [_date(appointment['starts_at'])])),
-                    const SizedBox(height: 12),
+                    const Padding(padding: EdgeInsets.only(top: 12)),
                     Text(
                         L.tr('Muda mpya: {0}', [_date(selected['starts_at'])])),
-                    const SizedBox(height: 12),
+                    const Padding(padding: EdgeInsets.only(top: 12)),
                     Text(L.tr(
                         'Muda wa zamani utaachiliwa baada ya muda mpya kuthibitishwa na seva.')),
                   ]),
@@ -188,7 +193,7 @@ class _AppointmentRescheduleScreenState
                 TextButton(
                     onPressed: () => Navigator.pop(context, false),
                     child: Text(L.tr('Rudi'))),
-                FilledButton(
+                AccountButton(
                     onPressed: () => Navigator.pop(context, true),
                     child: Text(L.tr('Thibitisha mabadiliko')))
               ],
@@ -243,83 +248,167 @@ class _AppointmentRescheduleScreenState
   @override
   Widget build(BuildContext context) => PopScope(
       canPop: !_busy,
-      child: PatientScaffold(
+      child: AccountScaffold(
         appBar: AppBar(title: Text(L.tr('Badilisha muda wa miadi'))),
-        body: ListView(padding: const EdgeInsets.all(20), children: [
-          if (_error != null) ...[Notice(_error!), const SizedBox(height: 12)],
-          if (_appointment != null) ...[
-            Text(_clinicianName ?? L.tr('Daktari wako'),
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(
-                L.tr('Muda wa sasa: {0}', [_date(_appointment!['starts_at'])])),
-            Text(L
-                .tr('Daktari, njia ya huduma na muda wa huduma havibadiliki.')),
-            const SizedBox(height: 20),
-            Text(L.tr('Chagua muda mpya'),
-                style: Theme.of(context).textTheme.titleMedium),
-          ],
-          if (_loading)
-            const Padding(
-                padding: EdgeInsets.all(20),
-                child: Center(child: CircularProgressIndicator())),
-          ..._slots.map((slot) {
-            final selected = _selected?['id'] == slot['id'];
-            final enabled = !_busy && !_loading && _sameOwner;
-            return Semantics(
-              key: ValueKey('reschedule-slot-${slot['id']}'),
-              checked: selected,
-              inMutuallyExclusiveGroup: true,
-              child: ListTile(
-                tileColor: AppPalette.of(context).surface,
-                selectedTileColor: AppPalette.of(context).mintWash,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                        color: selected
-                            ? AppPalette.of(context).petrol
-                            : AppPalette.of(context).line)),
-                selected: selected,
-                enabled: enabled,
-                leading: Icon(selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked),
-                title: Text(_date(slot['starts_at'])),
-                subtitle: Text(L
-                    .tr('Muda wa huduma: {0} min', [slot['duration_minutes']])),
-                onTap: enabled
-                    ? () => setState(() {
-                          _selected = slot;
-                          _key = null;
-                        })
-                    : null,
-              ),
-            );
-          }),
-          if (!_loading &&
-              _error == null &&
-              _appointment != null &&
-              _slots.isEmpty)
-            Text(L.tr(
-                'Hakuna nafasi nyingine inayolingana ndani ya siku 90. Miadi yako ya sasa bado ipo.')),
-          if (_next != null)
-            OutlinedButton(
-                onPressed: _loading || _busy ? null : () => _load(more: true),
-                child: Text(L.tr('Onyesha nafasi zaidi'))),
-          const SizedBox(height: 16),
-          FilledButton(
-              onPressed: _selected == null || _loading || _busy || !_sameOwner
-                  ? null
-                  : _submit,
-              child: Text(_busy
-                  ? L.tr('Inathibitisha muda mpya…')
-                  : L.tr('Endelea kuthibitisha'))),
-          TextButton(
-              onPressed:
-                  _busy || _loading || !_sameOwner ? null : () => _load(),
-              child: Text(L.tr('Pakia nafasi upya'))),
-          Text(L.tr(
-              'Kubadilisha muda kunahitaji intaneti. Nafasi iliyochaguliwa haijahifadhiwa hadi seva ithibitishe.')),
-        ]),
+        body: ListView(
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 24),
+            children: [
+              if (_error != null) ...[
+                AccountNotice(_error!, danger: true),
+                const Padding(padding: EdgeInsets.only(top: 12))
+              ],
+              if (_appointment != null) ...[
+                AccountPanel(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Text(_clinicianName ?? L.tr('Daktari wako'),
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const Padding(padding: EdgeInsets.only(top: 8)),
+                      Text(L.tr('Muda wa sasa: {0}',
+                          [_date(_appointment!['starts_at'])])),
+                      Text(L.tr(
+                          'Daktari, njia ya huduma na muda wa huduma havibadiliki.')),
+                    ])),
+                const Padding(padding: EdgeInsets.only(top: 20)),
+                Text(L.tr('Chagua muda mpya'),
+                    style: Theme.of(context).textTheme.titleMedium),
+              ],
+              if (_loading)
+                const Padding(
+                    padding: EdgeInsets.all(20), child: AccountLoading()),
+              if (_days.isNotEmpty)
+                SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      for (final day in _days)
+                        Padding(
+                            padding:
+                                const EdgeInsets.only(right: 8, bottom: 12),
+                            child: Semantics(
+                                selected: day == _dayShown,
+                                button: true,
+                                child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                        backgroundColor: day == _dayShown
+                                            ? AppPalette.of(context).petrol
+                                            : AppPalette.of(context).surface,
+                                        foregroundColor: day == _dayShown
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .onPrimary
+                                            : AppPalette.of(context).ink,
+                                        minimumSize: const Size(58, 58),
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(18))),
+                                    onPressed: _busy || _loading || !_sameOwner
+                                        ? null
+                                        : () =>
+                                            setState(() => _visibleDay = day),
+                                    child: Text(
+                                        DateFormat('EEE\nd MMM')
+                                            .format(DateTime.parse(day)),
+                                        textAlign: TextAlign.center))))
+                    ])),
+              LayoutBuilder(builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 540 ? 3 : 2;
+                final width =
+                    (constraints.maxWidth - (columns - 1) * 10) / columns;
+                return Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: _slots
+                        .where((slot) => _day(slot) == _dayShown)
+                        .map((slot) {
+                      final selected = _selected?['id'] == slot['id'];
+                      final enabled = !_busy && !_loading && _sameOwner;
+                      return ConstrainedBox(
+                          constraints: BoxConstraints.tightFor(width: width),
+                          child: Semantics(
+                            key: ValueKey('reschedule-slot-${slot['id']}'),
+                            checked: selected,
+                            inMutuallyExclusiveGroup: true,
+                            child: Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: AccountPanel(
+                                    padding: EdgeInsets.zero,
+                                    child: ListTile(
+                                      tileColor: AppPalette.of(context).surface,
+                                      selectedTileColor:
+                                          AppPalette.of(context).mintWash,
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                          side: BorderSide(
+                                              color: selected
+                                                  ? AppPalette.of(context)
+                                                      .petrol
+                                                  : AppPalette.of(context)
+                                                      .line)),
+                                      selected: selected,
+                                      enabled: enabled,
+                                      leading: Icon(selected
+                                          ? Icons.radio_button_checked
+                                          : Icons.radio_button_unchecked),
+                                      title: Text(_date(slot['starts_at'])),
+                                      subtitle: Text(L.tr(
+                                          'Muda wa huduma: {0} min',
+                                          [slot['duration_minutes']])),
+                                      onTap: enabled
+                                          ? () => setState(() {
+                                                _selected = slot;
+                                                _key = null;
+                                              })
+                                          : null,
+                                    ))),
+                          ));
+                    }).toList());
+              }),
+              if (!_loading &&
+                  _error == null &&
+                  _appointment != null &&
+                  _slots.isEmpty)
+                Text(L.tr(
+                    'Hakuna nafasi nyingine inayolingana ndani ya siku 90. Miadi yako ya sasa bado ipo.')),
+              if (_next != null)
+                OutlinedButton(
+                    onPressed:
+                        _loading || _busy ? null : () => _load(more: true),
+                    child: Text(L.tr('Onyesha nafasi zaidi'))),
+              if (_selected != null && _appointment != null)
+                AccountPanel(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Text(
+                          L.tr('Muda wa sasa: {0}',
+                              [_date(_appointment!['starts_at'])]),
+                          style: const TextStyle(
+                              decoration: TextDecoration.lineThrough)),
+                      const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(Icons.arrow_downward)),
+                      Text(L.tr(
+                          'Muda mpya: {0}', [_date(_selected!['starts_at'])])),
+                    ])),
+              const Padding(padding: EdgeInsets.only(top: 16)),
+              AccountButton(
+                  onPressed:
+                      _selected == null || _loading || _busy || !_sameOwner
+                          ? null
+                          : _submit,
+                  child: Text(_busy
+                      ? L.tr('Inathibitisha muda mpya…')
+                      : L.tr('Endelea kuthibitisha'))),
+              TextButton(
+                  onPressed:
+                      _busy || _loading || !_sameOwner ? null : () => _load(),
+                  child: Text(L.tr('Pakia nafasi upya'))),
+              AccountNotice(
+                  L.tr(
+                      'Kubadilisha muda kunahitaji intaneti. Nafasi iliyochaguliwa haijahifadhiwa hadi seva ithibitishe.'),
+                  warning: true),
+            ]),
       ));
 }

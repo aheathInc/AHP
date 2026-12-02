@@ -1,0 +1,45 @@
+Batch 1 — presentation changes, preliminary review
+
+Files: four requested screens; lib/features/remaining/remaining_kit.dart;
+test/remaining_batch1_layout_test.dart.
+Reused: AccountScaffold/Panel/Notice/Empty/Button, CareHero, HomeBackdrop and HT.
+New: RemainingHero settings-aware wrapper; StatusTracker rendering explicit state.
+
+Baseline: FrontDesk uses FrontDeskRepository, existing registration operation key,
+owner guards, queue/clearance read-back and existing check-in/cancel conditions.
+Reschedule uses PatientCareRepository options, versioned POST, stable key,
+confirmation dialog and persisted read-back after uncertain responses.
+Referrals loads /referrals, keeps active filter, owner reset and strict parser.
+CareContinuity uses CareContinuityRepository, self/dependant reload, foreground
+polling and server-confirmed mutations; it is online-only, with no outbox count.
+No API, validation, payload, routing, ownership or offline behavior changed.
+
+Per-screen comparison:
+1. Partial: glass request/ticket surfaces, hero ticket, teal arrival and danger
+   cancellation. Tracker displays the exact current backend status only; no
+   fabricated completed steps or conditional financial workflow inferred.
+   Numbered form sections and urgent SwitchRow reuse the existing text.
+2. Partial: current appointment, wrapping slot cards, before/after comparison,
+   navy confirmation and stale-slot notice. Two columns at narrow widths, three
+   above 540dp. No unavailable slots fabricated. Day strip filters only the returned slots, without fetching or reserving.
+   Existing manual conflict reload retained instead of adding automatic reload.
+3. Partial: glass cards and fully visible patient instructions. Existing detail
+   expansion remains for metadata. Header band and five-node timeline pending.
+   Existing long accepted status explicitly distinguishes acceptance from care.
+4. Partial: settings-aware hero, panels, notices and original dose labels.
+   Person chips and responsive segmented tabs preserve the original callbacks. No invented summary counters or
+   pending-sync state; no outbox exists on this screen. Full timeline pending.
+
+Verification: 51 existing behavior tests plus 4 layout configurations passed
+(55 total). Layout test covers 360x640/430x932, scales 1/1.3, light/dark and
+combined accessibility flags. This is not the complete independent settings
+matrix, real-device performance, keyboard or all populated/offline states.
+Analyzer prior run: 119 existing info diagnostics, no errors/warnings; rerun
+required after final presentation adjustments. No screenshot comparison claimed.
+No new strings. Existing Swahili localization source and English fallback
+strings retained. Raw statuses remain backend-owned; parser behavior unchanged.
+
+PR dependency: shared account/home/care design kit from preceding redesigns is
+currently untracked in the working tree. This change cannot be merged standalone
+until that prerequisite is committed. Do not include unrelated auth/server work.
+This is a review checkpoint, not a claim that every requested visual is complete.

@@ -1,4 +1,4 @@
-import '../widgets/patient_ui.dart';
+import '../features/remaining/remaining_kit.dart';
 import 'dart:async';
 import '../core/session.dart';
 import '../core/l10n.dart';
@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/theme.dart';
-import '../widgets/common.dart';
 
 class ReferralsScreen extends StatefulWidget {
   const ReferralsScreen({super.key, this.loadReferrals});
@@ -154,7 +153,7 @@ class _ReferralsScreenState extends State<ReferralsScreen>
   @override
   Widget build(BuildContext context) {
     Localizations.localeOf(context);
-    return PatientScaffold(
+    return AccountScaffold(
       appBar: AppBar(title: Text(L.tr('Rufaa Zangu')), actions: [
         IconButton(
             tooltip: L.tr('Sasisha rufaa'),
@@ -167,9 +166,9 @@ class _ReferralsScreenState extends State<ReferralsScreen>
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
-            Notice(L.tr(
+            AccountNotice(L.tr(
                 'Kutumwa kwa rufaa hakumaanishi imekubaliwa. Hali ya kituo na hatua ya huduma huonyeshwa tofauti.')),
-            const SizedBox(height: 12),
+            const Padding(padding: EdgeInsets.only(top: 12)),
             SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(L.tr('Onyesha rufaa zinazoendelea tu')),
@@ -184,11 +183,11 @@ class _ReferralsScreenState extends State<ReferralsScreen>
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
+                child: AccountLoading(),
               )
             else if (_error != null) ...[
-              Notice(_error!),
-              const SizedBox(height: 12),
+              AccountNotice(_error!),
+              const Padding(padding: EdgeInsets.only(top: 12)),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -198,10 +197,10 @@ class _ReferralsScreenState extends State<ReferralsScreen>
                 ),
               ),
             ] else if (_referrals.isEmpty)
-              Empty(L.tr(
+              AccountEmpty(L.tr(
                   'Bado hakuna rufaa. Rufaa itakayoanzishwa na clinician wako itaonekana hapa.'))
             else if (_visible.isEmpty)
-              Empty(L.tr(
+              AccountEmpty(L.tr(
                   'Hakuna rufaa inayoendelea. Zima kichujio kuona zilizofungwa.'))
             else
               ..._visible.map(_referralCard),
@@ -242,55 +241,71 @@ class _ReferralsScreenState extends State<ReferralsScreen>
         : status == 'declined' || status == 'cancelled' || status == 'expired'
             ? AppPalette.of(context).clay
             : AppPalette.of(context).inkSoft;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ExpansionTile(
-        leading: Icon(Icons.alt_route, color: tone),
-        title: Text(
-            destinationFacility['name'] as String? ?? L.tr('Kituo cha rufaa')),
-        subtitle: Text(_status(status), style: TextStyle(color: tone)),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        children: [
-          _detail(L.tr('Namba ya rufaa'), referral['id'] as String? ?? '—'),
-          if (referral['priority'] is String)
-            _detail(
-                L.tr('Kipaumbele'),
-                switch (referral['priority']) {
-                  'emergency' => L.tr('Dharura'),
-                  'urgent' => L.tr('Haraka'),
-                  _ => L.tr('Kawaida')
-                }),
-          if (const ['submitted', 'received'].contains(status))
-            _detail(L.tr('Mwisho wa muda wa kupokea'),
-                _date(referral['expires_at'])),
-          _detail(L.tr('Kituo kilichotuma'),
-              sourceFacility['name'] as String? ?? '—'),
-          _detail(L.tr('Kituo kinachopokea'),
-              destinationFacility['name'] as String? ?? '—'),
-          _detail(
-              L.tr('Sababu ya rufaa'), referral['purpose'] as String? ?? '—'),
-          _detail(L.tr('Tarehe ya kutuma'), _date(referral['submitted_at'])),
-          _detail(L.tr('Tarehe ya kupokea'), _date(referral['received_at'])),
-          _detail(L.tr('Tarehe ya kukubali'), _date(referral['accepted_at'])),
-          _detail(L.tr('Huduma ilianza'), _date(referral['care_started_at'])),
-          _detail(
-              L.tr('Tarehe ya kukamilika'), _date(referral['completed_at'])),
-          if (referral['decline_reason'] is String)
-            _detail(L.tr('Maelezo ya kukataliwa'),
-                referral['decline_reason'] as String),
-          if (outcome != null) ...[
-            const Divider(),
-            _detail(
-                L.tr('Matokeo'), _outcome(outcome['status'] as String? ?? '')),
-            if (outcome['follow_up_recommendation'] is String)
-              _detail(L.tr('Ufuatiliaji'),
-                  outcome['follow_up_recommendation'] as String),
-            if (outcome['patient_instructions'] is String)
-              _detail(
-                  L.tr('Maelekezo'), outcome['patient_instructions'] as String),
-          ],
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AccountPanel(
+          padding: EdgeInsets.zero,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ExpansionTile(
+              shape: const Border(),
+              collapsedShape: const Border(),
+              leading: Icon(Icons.alt_route, color: tone),
+              title: Text(destinationFacility['name'] as String? ??
+                  L.tr('Kituo cha rufaa')),
+              subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: AccountStatus(status, label: _status(status))),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                _detail(
+                    L.tr('Namba ya rufaa'), referral['id'] as String? ?? '—'),
+                if (referral['priority'] is String)
+                  _detail(
+                      L.tr('Kipaumbele'),
+                      switch (referral['priority']) {
+                        'emergency' => L.tr('Dharura'),
+                        'urgent' => L.tr('Haraka'),
+                        _ => L.tr('Kawaida')
+                      }),
+                if (const ['submitted', 'received'].contains(status))
+                  _detail(L.tr('Mwisho wa muda wa kupokea'),
+                      _date(referral['expires_at'])),
+                _detail(L.tr('Kituo kilichotuma'),
+                    sourceFacility['name'] as String? ?? '—'),
+                _detail(L.tr('Kituo kinachopokea'),
+                    destinationFacility['name'] as String? ?? '—'),
+                _detail(L.tr('Sababu ya rufaa'),
+                    referral['purpose'] as String? ?? '—'),
+                _detail(
+                    L.tr('Tarehe ya kutuma'), _date(referral['submitted_at'])),
+                _detail(
+                    L.tr('Tarehe ya kupokea'), _date(referral['received_at'])),
+                _detail(
+                    L.tr('Tarehe ya kukubali'), _date(referral['accepted_at'])),
+                _detail(
+                    L.tr('Huduma ilianza'), _date(referral['care_started_at'])),
+                _detail(L.tr('Tarehe ya kukamilika'),
+                    _date(referral['completed_at'])),
+                if (referral['decline_reason'] is String)
+                  _detail(L.tr('Maelezo ya kukataliwa'),
+                      referral['decline_reason'] as String),
+                if (outcome != null) ...[
+                  const Divider(),
+                  _detail(L.tr('Matokeo'),
+                      _outcome(outcome['status'] as String? ?? '')),
+                  if (outcome['follow_up_recommendation'] is String)
+                    _detail(L.tr('Ufuatiliaji'),
+                        outcome['follow_up_recommendation'] as String),
+                ],
+              ],
+            ),
+            if (outcome?['patient_instructions'] is String)
+              Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _detail(L.tr('Maelekezo'),
+                      outcome!['patient_instructions'] as String)),
+          ])),
     );
   }
 
