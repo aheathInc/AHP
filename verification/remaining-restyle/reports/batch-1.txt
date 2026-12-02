@@ -39,7 +39,8 @@ required after final presentation adjustments. No screenshot comparison claimed.
 No new strings. Existing Swahili localization source and English fallback
 strings retained. Raw statuses remain backend-owned; parser behavior unchanged.
 
-PR dependency: shared account/home/care design kit from preceding redesigns is
-currently untracked in the working tree. This change cannot be merged standalone
-until that prerequisite is committed. Do not include unrelated auth/server work.
-This is a review checkpoint, not a claim that every requested visual is complete.
+PR dependency resolved: eight existing account/home/care/settings presentation
+files are included verbatim so this PR no longer relies on untracked kit files.
+An isolated checkout analyzes without errors/warnings (136 info diagnostics).
+No auth/server changes were included. Detailed visual gaps above remain review
+items; this is not a claim that every requested mockup detail is complete.
